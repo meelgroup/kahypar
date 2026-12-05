@@ -222,6 +222,10 @@ inline void Partitioner::setupContext(const Hypergraph& hypergraph, Context& con
   context.partition.rb_lower_k = 1;
   context.partition.rb_upper_k = context.partition.k;
   context.initial_partitioning.num_bins_per_part = std::vector<PartitionID>(context.partition.k, 1);
+  // one bin per block; recursive bisection replaces these for each bisection
+  if (context.partition.use_individual_part_weights) {
+    context.partition.max_bins_for_individual_part_weights = context.partition.max_part_weights;
+  }
 
   ASSERT(context.partition.perfect_balance_part_weights.size() ==
          static_cast<size_t>(context.partition.k));
