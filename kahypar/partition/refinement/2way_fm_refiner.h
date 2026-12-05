@@ -213,14 +213,9 @@ class TwoWayFMRefiner final : public IRefiner,
     for (const HypernodeID& hn : refinement_nodes) {
       activate(hn, max_allowed_part_weights);
 
-      // If Lmax0==Lmax1, then all border nodes should be active. However, if Lmax0 != Lmax1,
-      // because k!=2^x or we intend to further partition the hypergraph into unequal number of
-      // blocks, then it might not be possible to activate all refinement nodes, because a
-      // part could be overweight regarding Lmax. Additionaly, if hypernode hn is a fixed
-      // vertex, it should not be activated.
-      ASSERT((_context.partition.max_part_weights[0] != _context.partition.max_part_weights[1]) ||
-             _hg.isFixedVertex(hn) || _context.partition.use_individual_part_weights ||
-             (!_hg.isBorderNode(hn) || _pq.isEnabled(1 - _hg.partID(hn))), V(hn));
+      // a free border node enables the other side unless that block is already at its limit
+      ASSERT(_hg.isFixedVertex(hn) || !_hg.isBorderNode(hn) || _pq.isEnabled(1 - _hg.partID(hn)) ||
+             _hg.partWeight(1 - _hg.partID(hn)) >= max_allowed_part_weights[1 - _hg.partID(hn)], V(hn));
     }
 
     // Activate all adjacent free vertices of a fixed vertex in refinement_nodes

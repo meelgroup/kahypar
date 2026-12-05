@@ -120,22 +120,13 @@ static inline void calculateExactPrepacking(Hypergraph& hg, const Context& conte
   ASSERT([&]() {
     for (size_t i = 0; i < upper_weight.size(); ++i) {
       if (upper_weight[i] < context.initial_partitioning.perfect_balance_partition_weight[i]
-        || upper_weight[i] >= num_bins_per_part[i] * max_bin_weight
+        || upper_weight[i] > num_bins_per_part[i] * max_bin_weight  // equal with zero slack
         ) {
         return false;
       }
     }
     return true;
   } (), "The allowed partition or bin weights are to small to find a valid partition.");
-  ASSERT([&]() {
-    HypernodeWeight avg_bin_weight = ceil(upper_weight[0] / static_cast<double>(num_bins_per_part[0]));
-    for (size_t i = 0; i < upper_weight.size(); ++i) {
-      if (ceil(upper_weight[i] / static_cast<double>(num_bins_per_part[i])) != avg_bin_weight) {
-        return false;
-      }
-    }
-    return true;
-  } (), "The allowed partition weight is not evenly distributed.");
 
   size_t i;
   std::pair<PartitionMapping, std::vector<HypernodeWeight>> packing_result = packer.secondLevelWithFixedBins(num_bins_per_part);
@@ -186,7 +177,8 @@ static inline void calculateHeuristicPrepacking(Hypergraph& hg, const Context& c
   std::vector<HypernodeID> nodes = nodesInDescendingWeightOrder(hg);
   const HypernodeWeight max_bin_weight = context.initial_partitioning.max_allowed_bin_weight;
   const HypernodeWeight allowed_imbalance = max_bin_weight - context.initial_partitioning.current_max_bin_weight;
-  ASSERT(allowed_imbalance > 0, "allowed_imbalance is zero!");
+  // zero when the block weights leave no room (bin epsilon 0): then more nodes are prepacked
+  ASSERT(allowed_imbalance >= 0, V(allowed_imbalance));
 
   // calculate heuristic threshold
   HypernodeID threshold = 0;

@@ -1830,7 +1830,7 @@ class GenericHypergraph {
 
   // ! Sets the community structure of the hypergraph
   void setCommunities(std::vector<PartitionID>&& communities) {
-    ASSERT(communities.size() == _current_num_hypernodes);
+    ASSERT(communities.size() == _num_hypernodes);  // indexed by node id
     _communities = std::move(communities);
   }
 

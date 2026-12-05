@@ -84,8 +84,7 @@ static inline void partition(Hypergraph& hypergraph, const Context& context) {
   }
 
 #ifdef KAHYPAR_USE_ASSERTIONS
-  HyperedgeWeight initial_cut = std::numeric_limits<HyperedgeWeight>::max();
-  HyperedgeWeight initial_km1 = std::numeric_limits<HyperedgeWeight>::max();
+  HyperedgeWeight initial_objective = std::numeric_limits<HyperedgeWeight>::max();
 #endif
 
   for (uint32_t vcycle = 1; vcycle <= context.partition.global_search_iterations; ++vcycle) {
@@ -97,13 +96,10 @@ static inline void partition(Hypergraph& hypergraph, const Context& context) {
       break;
     }
 
-    ASSERT(metrics::hyperedgeCut(hypergraph) <= initial_cut,
-           metrics::hyperedgeCut(hypergraph) << ">" << initial_cut);
-    ASSERT(metrics::km1(hypergraph) <= initial_km1,
-           metrics::km1(hypergraph) << ">" << initial_km1);
+    ASSERT(metrics::objective(hypergraph, context.partition.objective) <= initial_objective,
+           V(metrics::objective(hypergraph, context.partition.objective)) << V(initial_objective));
 #ifdef KAHYPAR_USE_ASSERTIONS
-    initial_cut = metrics::hyperedgeCut(hypergraph);
-    initial_cut = metrics::km1(hypergraph);
+    initial_objective = metrics::objective(hypergraph, context.partition.objective);
 #endif
   }
 }

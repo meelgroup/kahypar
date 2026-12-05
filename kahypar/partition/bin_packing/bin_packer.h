@@ -51,7 +51,8 @@ class BinPacker final : public IBinPacker {
           for (PartitionID j = 0; j < prepacking_context.initial_partitioning.num_bins_per_part[i]; ++j) {
             upper += prepacking_context.partition.max_bins_for_individual_part_weights[base_index + j];
           }
-          ASSERT(upper > lower, "Invalid bin weights: " << V(upper) << "; " << V(lower));
+          // equal when the block weights sum to the total weight exactly
+          ASSERT(upper >= lower, "Invalid bin weights: " << V(upper) << "; " << V(lower));
         } else {
           upper = prepacking_context.initial_partitioning.num_bins_per_part[i] * context.initial_partitioning.max_allowed_bin_weight;
         }

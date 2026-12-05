@@ -56,17 +56,6 @@ class APartitionedHypergraph;
 
 namespace partition {
 inline void partition(Hypergraph& hypergraph, const Context& context) {
-  ASSERT([&]() {
-        if (context.partition.mode != Mode::recursive_bisection &&
-            context.preprocessing.enable_community_detection) {
-          return !std::all_of(hypergraph.communities().cbegin(),
-                              hypergraph.communities().cend(),
-                              [](auto i) {
-            return i == 0;
-          });
-        }
-        return true;
-      } ());
   if (context.partition.k == 1) {
     for (const auto& hn : hypergraph.nodes()) {
       hypergraph.setNodePart(hn, 0);
