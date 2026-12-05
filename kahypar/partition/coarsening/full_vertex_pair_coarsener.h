@@ -111,12 +111,14 @@ class FullVertexPairCoarsener final : public ICoarsener,
         ASSERT((_pq.topKey() == _rater.rate(rep_node).value) || _hg.isFixedVertex(rep_node) || _hg.isFixedVertex(_rater.rate(rep_node).target),
               V(_pq.topKey()) << V(_rater.rate(rep_node).value));
         ASSERT(!invalid_hypernodes[rep_node], V(rep_node));
-        ASSERT(!invalid_hypernodes[contracted_node], V(contracted_node));
 
         performContraction(rep_node, contracted_node);
 
-        ASSERT(_pq.contains(contracted_node), V(contracted_node));
-        _pq.remove(contracted_node);
+        // the target may have left the PQ as invalid (no partner of its own) before rep_node,
+        // re-rated after later contractions, chose it; removing it again corrupted the heap
+        if (_pq.contains(contracted_node)) {
+          _pq.remove(contracted_node);
+        }
 
         // We re-rate the representative HN here, because it might not have any incident HEs left.
         // In this case, it will not get re-rated by the call to reRateAffectedHypernodes.
@@ -153,10 +155,12 @@ class FullVertexPairCoarsener final : public ICoarsener,
   void updatePQandContractionTarget(const HypernodeID hn, const Rating& rating,
                                     ds::FastResetFlagArray<>& invalid_hypernodes) {
     if (rating.valid) {
-      ASSERT(_pq.contains(hn), V(hn));
-      DBG << "Updating prio of HN" << hn << ":" << _pq.getKey(hn) << "(target="
-          << _target[hn] << ") --- >" << rating.value << "(target" << rating.target << ")";
-      _pq.updateKey(hn, rating.value);
+      // a node without a valid rating at the start was never pushed (nor marked invalid)
+      if (_pq.contains(hn)) {
+        _pq.updateKey(hn, rating.value);
+      } else {
+        _pq.push(hn, rating.value);
+      }
       _target[hn] = rating.target;
     } else if (_pq.contains(hn)) {
       // explicit containment check is necessary because of V-cycles. In this case, not
