@@ -21,6 +21,7 @@
 #include "libkahypar.h"
 
 #include "kahypar/application/command_line_options.h"
+#include "kahypar/git_revision.h"
 #include "kahypar/io/hypergraph_io.h"
 #include "kahypar-resources/macros.h"
 #include "kahypar/partition/context.h"
@@ -29,6 +30,10 @@
 #include "kahypar-resources/utils/randomize.h"
 #include "kahypar/utils/validate.h"
 
+
+const char* kahypar_get_version_sha1() {
+  return STR(KaHyPar_BUILD_VERSION);
+}
 
 kahypar_context_t* kahypar_context_new() {
   return reinterpret_cast<kahypar_context_t*>(new kahypar::Context());
