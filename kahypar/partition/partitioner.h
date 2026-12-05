@@ -163,7 +163,7 @@ inline void Partitioner::configurePreprocessing(const Hypergraph& hypergraph,
         he_sizes.push_back(hypergraph.edgeSize(he));
       }
       std::sort(he_sizes.begin(), he_sizes.end());
-      if (kahypar::math::median(he_sizes) >=
+      if (!he_sizes.empty() && kahypar::math::median(he_sizes) >=
           context.preprocessing.min_hash_sparsifier.min_median_he_size) {
         context.preprocessing.min_hash_sparsifier.is_active = true;
       }

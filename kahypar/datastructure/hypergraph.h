@@ -702,7 +702,9 @@ class GenericHypergraph {
     }
 
     // sentinel for peeks during uncontraction
-    if (num_hyperedges == 0) {
+    // _num_hyperedges, not num_hyperedges: validation may have ignored every
+    // hyperedge (e.g. all of them single-pin)
+    if (_num_hyperedges == 0) {
       _hyperedges.emplace_back(0, 0, 0);
     } else {
       _hyperedges.emplace_back(hyperedge(_num_hyperedges - 1).firstInvalidEntry(), 0, 0);
