@@ -251,7 +251,7 @@ static inline HyperedgeWeight correctMetric(const Hypergraph& hypergraph, const 
       return hyperedgeCut(hypergraph);
     default:
       LOG << "The specified Objective is not listed in the Metrics";
-      std::exit(0);
+      std::exit(-1);
   }
 }
 
