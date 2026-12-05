@@ -591,6 +591,23 @@ static inline void checkDirectKwayMode(RefinementAlgorithm& algo, Objective& obj
 }
 
 static inline void sanityCheck(const Hypergraph& hypergraph, Context& context) {
+  if (context.preprocessing.enable_min_hash_sparsifier) {
+    const auto& s = context.preprocessing.min_hash_sparsifier;
+    constexpr uint32_t unset = std::numeric_limits<uint32_t>::max();
+    if (s.max_hyperedge_size == unset || s.max_cluster_size == unset || s.min_cluster_size == unset ||
+        s.num_hash_functions == unset || s.combined_num_hash_functions == unset ||
+        s.min_median_he_size == unset) {
+      LOG << "The min-hash sparsifier is enabled, but not all of its --p-sparsifier-* parameters are set.";
+      std::exit(-1);
+    }
+    // AdaptiveLSHWithConnectedComponents always uses at least 10 combined hash functions
+    if (s.combined_num_hash_functions < 10 || s.num_hash_functions < 1 ||
+        s.min_cluster_size > s.max_cluster_size) {
+      LOG << "Invalid sparsifier parameters: need --p-sparsifier-combined-num-hash-func >= 10,"
+          << "--p-sparsifier-num-hash-func >= 1 and --p-sparsifier-min-cluster-size <= --p-sparsifier-max-cluster-size.";
+      std::exit(-1);
+    }
+  }
   switch (context.partition.mode) {
     case Mode::recursive_bisection:
       // Prevent contexturations that currently don't make sense.
@@ -647,7 +664,7 @@ static inline void sanityCheck(const Hypergraph& hypergraph, Context& context) {
   }
   if (context.partition.use_individual_part_weights && context.partition.max_part_weights.empty()) {
     LOG << "Individual block weights not specified. Please use --blockweights to specify the weight of each block";
-    std::exit(0);
+    std::exit(-1);
   }
 
   if (!context.partition.use_individual_part_weights &&
@@ -666,7 +683,7 @@ static inline void sanityCheck(const Hypergraph& hypergraph, Context& context) {
       std::cin >> answer;
       answer = std::toupper(answer);
       if (answer == 'N') {
-        std::exit(0);
+        std::exit(-1);
       }
     }
   }
@@ -675,14 +692,14 @@ static inline void sanityCheck(const Hypergraph& hypergraph, Context& context) {
       context.local_search.hyperflowcutter.flowhypergraph_size_constraint != FlowHypergraphSizeConstraint::scaled_max_part_weight_fraction_minus_opposite_side) {
     LOG << "Scaling parameter for flow problem sizes > 1.0 only supported for --r-hfc-scaling = mf-style.";
     LOG << "Either set --r-hfc-scaling = pw or set --r-hfc-size-constraint to a value between 0 and 1.";
-    std::exit(0);
+    std::exit(-1);
   }
 
   if (context.local_search.hyperflowcutter.snapshot_scaling < 1.0 &&
       context.local_search.hyperflowcutter.flowhypergraph_size_constraint == FlowHypergraphSizeConstraint::scaled_max_part_weight_fraction_minus_opposite_side) {
     LOG << "Scaling parameter for flow problem sizes < 1.0 not supported for --r-hfc-scaling = mf-style.";
     LOG << "Either set --r-hfc-scaling = pw or set --r-hfc-size-constraint to a value between 0 and 1.";
-    std::exit(0);
+    std::exit(-1);
   }
 
   if (context.partition.use_individual_part_weights) {
@@ -708,7 +725,7 @@ static inline void sanityCheck(const Hypergraph& hypergraph, Context& context) {
       LOG << "\nRefinement algorithm" << context.local_search.algorithm
           << "currently only works for connectivity (km1) optimization.";
       LOG << "Please use the corresponding cut algorithm.";
-      std::exit(0);
+      std::exit(-1);
     }
   } else if (context.partition.mode == Mode::direct_kway &&
              context.partition.objective == Objective::km1) {
@@ -717,7 +734,7 @@ static inline void sanityCheck(const Hypergraph& hypergraph, Context& context) {
       LOG << "\nRefinement algorithm" << context.local_search.algorithm
           << "currently only works for cut optimization.";
       LOG << "Please use the corresponding connectivity (km1) algorithm.";
-      std::exit(0);
+      std::exit(-1);
     }
   }
 
