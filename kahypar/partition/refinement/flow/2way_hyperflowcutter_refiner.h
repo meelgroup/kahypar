@@ -148,6 +148,9 @@ class TwoWayHyperFlowCutterRefiner final : public IRefiner,
       }
 
       hfc.timer.start("Extract Flow Snapshot");
+      // the extractor writes distances by flow node id before hfc.reset() sizes them,
+      // and the previous reset may have shrunk them below this problem's size
+      hfc.cs.borderNodes.distance.resize(_hg.initialNumNodes() + 2);
       auto STF = extractor.run(_hg, _context, cut_hes, b0, b1, hfc.cs.borderNodes.distance);
       hfc.timer.stop("Extract Flow Snapshot");
 
