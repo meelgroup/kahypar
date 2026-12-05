@@ -895,14 +895,14 @@ class GenericHypergraph {
 
   // ! Returns a for-each iterator-pair to loop over the set of incident hyperedges of hypernode u.
   std::pair<IncidenceIterator, IncidenceIterator> incidentEdges(const HypernodeID u) const {
-    ASSERT(!hypernode(u).isDisabled(), "Hypernode" << u << "is disabled");
+    SLOW_DEBUG_DO(ASSERT(!hypernode(u).isDisabled(), "Hypernode" << u << "is disabled"));
     return std::make_pair(hypernode(u).incidentNets().cbegin(),
                           hypernode(u).incidentNets().cend());
   }
 
   // ! Returns a for-each iterator-pair to loop over the set pins of hyperedge e.
   std::pair<IncidenceIterator, IncidenceIterator> pins(const HyperedgeID e) const {
-    ASSERT(!hyperedge(e).isDisabled(), "Hyperedge" << e << "is disabled");
+    SLOW_DEBUG_DO(ASSERT(!hyperedge(e).isDisabled(), "Hyperedge" << e << "is disabled"));
     return std::make_pair(_incidence_array.cbegin() + hyperedge(e).firstEntry(),
                           _incidence_array.cbegin() + hyperedge(e).firstInvalidEntry());
   }
@@ -1311,9 +1311,9 @@ class GenericHypergraph {
 
   // ! Returns true if the hypernode is incident to at least one hyperedge connecting multiple blocks
   bool isBorderNode(const HypernodeID hn) const {
-    ASSERT(!hypernode(hn).isDisabled(), "Hypernode" << hn << "is disabled");
-    ASSERT(hypernode(hn).num_incident_cut_hes == numIncidentCutHEs(hn), V(hn));
-    ASSERT((hypernode(hn).num_incident_cut_hes > 0) == isBorderNodeInternal(hn), V(hn));
+    SLOW_DEBUG_DO(ASSERT(!hypernode(hn).isDisabled(), "Hypernode" << hn << "is disabled"));
+    SLOW_DEBUG_DO(ASSERT(hypernode(hn).num_incident_cut_hes == numIncidentCutHEs(hn), V(hn)));
+    SLOW_DEBUG_DO(ASSERT((hypernode(hn).num_incident_cut_hes > 0) == isBorderNodeInternal(hn), V(hn)));
     return hypernode(hn).num_incident_cut_hes > 0;
   }
 
@@ -1543,12 +1543,12 @@ class GenericHypergraph {
   }
 
   HyperedgeID nodeDegree(const HypernodeID u) const {
-    ASSERT(!hypernode(u).isDisabled(), "Hypernode" << u << "is disabled");
+    SLOW_DEBUG_DO(ASSERT(!hypernode(u).isDisabled(), "Hypernode" << u << "is disabled"));
     return hypernode(u).size();
   }
 
   HypernodeID edgeSize(const HyperedgeID e) const {
-    ASSERT(!hyperedge(e).isDisabled(), "Hyperedge" << e << "is disabled");
+    SLOW_DEBUG_DO(ASSERT(!hyperedge(e).isDisabled(), "Hyperedge" << e << "is disabled"));
     return hyperedge(e).size();
   }
 
@@ -1558,7 +1558,7 @@ class GenericHypergraph {
   }
 
   HypernodeWeight nodeWeight(const HypernodeID u) const {
-    ASSERT(!hypernode(u).isDisabled(), "Hypernode" << u << "is disabled");
+    SLOW_DEBUG_DO(ASSERT(!hypernode(u).isDisabled(), "Hypernode" << u << "is disabled"));
     return hypernode(u).weight();
   }
 
@@ -1570,7 +1570,7 @@ class GenericHypergraph {
   }
 
   HyperedgeWeight edgeWeight(const HyperedgeID e) const {
-    ASSERT(!hyperedge(e).isDisabled(), "Hyperedge" << e << "is disabled");
+    SLOW_DEBUG_DO(ASSERT(!hyperedge(e).isDisabled(), "Hyperedge" << e << "is disabled"));
     return hyperedge(e).weight();
   }
 
@@ -1580,17 +1580,17 @@ class GenericHypergraph {
   }
 
   PartitionID partID(const HypernodeID u) const {
-    ASSERT(!hypernode(u).isDisabled(), "Hypernode" << u << "is disabled");
+    SLOW_DEBUG_DO(ASSERT(!hypernode(u).isDisabled(), "Hypernode" << u << "is disabled"));
     return hypernode(u).part_id;
   }
 
   PartitionID fixedVertexPartID(const HypernodeID u) const {
-    ASSERT(!hypernode(u).isDisabled(), "Hypernode" << u << "is disabled");
+    SLOW_DEBUG_DO(ASSERT(!hypernode(u).isDisabled(), "Hypernode" << u << "is disabled"));
     return _fixed_vertices ? _fixed_vertex_part_id[u] : kInvalidPartition;
   }
 
   bool isFixedVertex(const HypernodeID hn) const {
-    ASSERT(!hypernode(hn).isDisabled(), "Hypernode" << hn << "is disabled");
+    SLOW_DEBUG_DO(ASSERT(!hypernode(hn).isDisabled(), "Hypernode" << hn << "is disabled"));
     return fixedVertexPartID(hn) != kInvalidPartition;
   }
 
@@ -1629,14 +1629,14 @@ class GenericHypergraph {
    *
    */
   HypernodeID currentNumNodes() const {
-    ASSERT([&]() {
+    SLOW_DEBUG_DO(ASSERT([&]() {
           HypernodeID count = 0;
           for (const HypernodeID& hn : nodes()) {
             ONLYDEBUG(hn);
             ++count;
           }
           return count == _current_num_hypernodes;
-        } ());
+        } ()));
     return _current_num_hypernodes;
   }
 
@@ -1648,14 +1648,14 @@ class GenericHypergraph {
    *
    */
   HyperedgeID currentNumEdges() const {
-    ASSERT([&]() {
+    SLOW_DEBUG_DO(ASSERT([&]() {
           HyperedgeID count = 0;
           for (const HyperedgeID& he : edges()) {
             ONLYDEBUG(he);
             ++count;
           }
           return count == _current_num_hyperedges;
-        } ());
+        } ()));
     return _current_num_hyperedges;
   }
 
@@ -1667,20 +1667,20 @@ class GenericHypergraph {
    *
    */
   HypernodeID currentNumPins() const {
-    ASSERT([&]() {
+    SLOW_DEBUG_DO(ASSERT([&]() {
           HyperedgeID count = 0;
           for (const HypernodeID& hn : nodes()) {
             count += nodeDegree(hn);
           }
           return count == _current_num_pins;
-        } ());
-    ASSERT([&]() {
+        } ()));
+    SLOW_DEBUG_DO(ASSERT([&]() {
           HypernodeID count = 0;
           for (const HyperedgeID& he : edges()) {
             count += edgeSize(he);
           }
           return count == _current_num_pins;
-        } ());
+        } ()));
     return _current_num_pins;
   }
 
@@ -1718,7 +1718,7 @@ class GenericHypergraph {
 
   // ! Marks hypernode as marked.
   void mark(const HypernodeID u) {
-    ASSERT(hypernode(u).state == _threshold_active, V(u));
+    SLOW_DEBUG_DO(ASSERT(hypernode(u).state == _threshold_active, V(u)));
     hypernode(u).state = _threshold_marked;
   }
 
@@ -1729,13 +1729,13 @@ class GenericHypergraph {
 
   // ! Marks hypernode as active
   void activate(const HypernodeID u) {
-    ASSERT(hypernode(u).state < _threshold_active, V(u));
+    SLOW_DEBUG_DO(ASSERT(hypernode(u).state < _threshold_active, V(u)));
     hypernode(u).state = _threshold_active;
   }
 
   // ! Marks hypernode as inactive
   void deactivate(const HypernodeID u) {
-    ASSERT(hypernode(u).state == _threshold_active, V(u));
+    SLOW_DEBUG_DO(ASSERT(hypernode(u).state == _threshold_active, V(u)));
     --hypernode(u).state;
   }
 
@@ -1784,9 +1784,9 @@ class GenericHypergraph {
 
   // ! Returns the number of pins of a hyperedge that are in a certain block
   HypernodeID pinCountInPart(const HyperedgeID he, const PartitionID id) const {
-    ASSERT(!hyperedge(he).isDisabled(), "Hyperedge" << he << "is disabled");
-    ASSERT(id < _k && id != kInvalidPartition, "Partition ID" << id << "is out of bounds");
-    ASSERT(_pins_in_part[static_cast<size_t>(he) * _k + id] != kInvalidCount, V(he) << V(id));
+    SLOW_DEBUG_DO(ASSERT(!hyperedge(he).isDisabled(), "Hyperedge" << he << "is disabled"));
+    SLOW_DEBUG_DO(ASSERT(id < _k && id != kInvalidPartition, "Partition ID" << id << "is out of bounds"));
+    SLOW_DEBUG_DO(ASSERT(_pins_in_part[static_cast<size_t>(he) * _k + id] != kInvalidCount, V(he) << V(id)));
     return _pins_in_part[static_cast<size_t>(he) * _k + id];
   }
 
@@ -1804,7 +1804,7 @@ class GenericHypergraph {
 
   // ! Returns the number of blocks a hyperedge connects
   PartitionID connectivity(const HyperedgeID he) const {
-    ASSERT(!hyperedge(he).isDisabled(), "Hyperedge" << he << "is disabled");
+    SLOW_DEBUG_DO(ASSERT(!hyperedge(he).isDisabled(), "Hyperedge" << he << "is disabled"));
     return hyperedge(he).connectivity;
   }
 
@@ -1850,19 +1850,19 @@ class GenericHypergraph {
 
   // ! Returns the sum of the weights of all hypernodes in a block
   HypernodeWeight partWeight(const PartitionID id) const {
-    ASSERT(id < _k && id != kInvalidPartition, "Partition ID" << id << "is out of bounds");
+    SLOW_DEBUG_DO(ASSERT(id < _k && id != kInvalidPartition, "Partition ID" << id << "is out of bounds"));
     return _part_info[id].weight;
   }
 
   // ! Returns the sum of the weights of all fixed vertices in a block
   HypernodeWeight fixedVertexPartWeight(const PartitionID id) const {
-    ASSERT(id < _k && id != kInvalidPartition, "Partition ID" << id << "is out of bounds");
+    SLOW_DEBUG_DO(ASSERT(id < _k && id != kInvalidPartition, "Partition ID" << id << "is out of bounds"));
     return _part_info[id].fixed_vertex_weight;
   }
 
   // ! Returns the number of hypernodes in a block
   HypernodeID partSize(const PartitionID id) const {
-    ASSERT(id < _k && id != kInvalidPartition, "Partition ID" << id << "is out of bounds");
+    SLOW_DEBUG_DO(ASSERT(id < _k && id != kInvalidPartition, "Partition ID" << id << "is out of bounds"));
     return _part_info[id].size;
   }
 
@@ -1953,11 +1953,11 @@ class GenericHypergraph {
 
   // ! Decrements the number of pins of a hyperedge in a block by one.
   bool decrementPinCountInPart(const HyperedgeID he, const PartitionID id) {
-    ASSERT(!hyperedge(he).isDisabled(), "Hyperedge" << he << "is disabled");
-    ASSERT(pinCountInPart(he, id) > 0,
-           "HE" << he << "does not have any pins in partition" << id);
-    ASSERT(id < _k && id != kInvalidPartition, "Part ID" << id << "out of bounds!");
-    ASSERT(_pins_in_part[static_cast<size_t>(he) * _k + id] > 0, "invalid decrease");
+    SLOW_DEBUG_DO(ASSERT(!hyperedge(he).isDisabled(), "Hyperedge" << he << "is disabled"));
+    SLOW_DEBUG_DO(ASSERT(pinCountInPart(he, id) > 0,
+           "HE" << he << "does not have any pins in partition" << id));
+    SLOW_DEBUG_DO(ASSERT(id < _k && id != kInvalidPartition, "Part ID" << id << "out of bounds!"));
+    SLOW_DEBUG_DO(ASSERT(_pins_in_part[static_cast<size_t>(he) * _k + id] > 0, "invalid decrease"));
     const size_t offset = static_cast<size_t>(he) * _k + id;
     _pins_in_part[offset] -= 1;
     const bool connectivity_decreased = _pins_in_part[offset] == 0;
@@ -1970,11 +1970,11 @@ class GenericHypergraph {
 
   // ! Increments the number of pins of a hyperedge in a block by one
   bool incrementPinCountInPart(const HyperedgeID he, const PartitionID id) {
-    ASSERT(!hyperedge(he).isDisabled(), "Hyperedge" << he << "is disabled");
-    ASSERT(pinCountInPart(he, id) <= edgeSize(he),
+    SLOW_DEBUG_DO(ASSERT(!hyperedge(he).isDisabled(), "Hyperedge" << he << "is disabled"));
+    SLOW_DEBUG_DO(ASSERT(pinCountInPart(he, id) <= edgeSize(he),
            "HE" << he << ": pin_count[" << id << "]=" << pinCountInPart(he, id)
-                << "edgesize=" << edgeSize(he));
-    ASSERT(id < _k && id != kInvalidPartition, "Part ID" << id << "out of bounds!");
+                << "edgesize=" << edgeSize(he)));
+    SLOW_DEBUG_DO(ASSERT(id < _k && id != kInvalidPartition, "Part ID" << id << "out of bounds!"));
     const size_t offset = static_cast<size_t>(he) * _k + id;
     _pins_in_part[offset] += 1;
     const bool connectivity_increased = _pins_in_part[offset] == 1;
@@ -2144,14 +2144,14 @@ class GenericHypergraph {
 
   // ! Accessor for hypernode-related information
   const Hypernode & hypernode(const HypernodeID u) const {
-    ASSERT(u < _num_hypernodes, "Hypernode" << u << "does not exist");
+    SLOW_DEBUG_DO(ASSERT(u < _num_hypernodes, "Hypernode" << u << "does not exist"));
     return _hypernodes[u];
   }
 
   // ! Accessor for hyperedge-related information
   const Hyperedge & hyperedge(const HyperedgeID e) const {
     // <= instead of < because of sentinel
-    ASSERT(e <= _num_hyperedges, "Hyperedge" << e << "does not exist");
+    SLOW_DEBUG_DO(ASSERT(e <= _num_hyperedges, "Hyperedge" << e << "does not exist"));
     return _hyperedges[e];
   }
 

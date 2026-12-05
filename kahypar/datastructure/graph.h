@@ -573,8 +573,8 @@ class Graph {
    */
   std::pair<IncidentClusterWeightIterator,
             IncidentClusterWeightIterator> incidentClusterWeightOfCluster(const std::pair<NodeIterator, NodeIterator>& cluster_range) {
-    ASSERT(std::all_of(cluster_range.first, cluster_range.second,
-                       [&](const NodeID i) { return clusterID(i) == clusterID(*cluster_range.first); }));
+    SLOW_DEBUG_DO(ASSERT(std::all_of(cluster_range.first, cluster_range.second,
+                       [&](const NodeID i) { return clusterID(i) == clusterID(*cluster_range.first); })));
     _incident_cluster_weight_position.clear();
     size_t idx = 0;
 
@@ -596,7 +596,7 @@ class Graph {
     auto incident_cluster_weight_range = std::make_pair(_incident_cluster_weight.begin(),
                                                         _incident_cluster_weight.begin() + idx);
 
-    ASSERT([&]() {
+    SLOW_DEBUG_DO(ASSERT([&]() {
           std::set<ClusterID> incident_cluster;
           for (const NodeID& node : cluster_range) {
             for (const Edge& e : incidentEdges(node)) {
@@ -639,7 +639,7 @@ class Graph {
             return false;
           }
           return true;
-        } (), "Incident cluster weight calculation failed!");
+        } (), "Incident cluster weight calculation failed!"));
 
     return incident_cluster_weight_range;
   }

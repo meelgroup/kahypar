@@ -235,10 +235,10 @@ class InitialPartitionerBase {
                             + _max_hypernode_weight,
                             _context.initial_partitioning.upper_allowed_partition_weight[1]
                             + _max_hypernode_weight }, changes, current_metrics);
-        ASSERT((current_metrics.cut <= old_cut && current_metrics.cut == metrics::hyperedgeCut(_hg)) ||
+        SLOW_DEBUG_DO(ASSERT((current_metrics.cut <= old_cut && current_metrics.cut == metrics::hyperedgeCut(_hg)) ||
                (current_metrics.km1 <= old_km1 && current_metrics.km1 == metrics::km1(_hg)),
                V(current_metrics.cut) << V(old_cut) << V(metrics::hyperedgeCut(_hg))
-                                      << V(current_metrics.km1) << V(old_km1) << V(metrics::km1(_hg)));
+                                      << V(current_metrics.km1) << V(old_km1) << V(metrics::km1(_hg))));
 
 #ifdef KAHYPAR_USE_ASSERTIONS
         old_cut = current_metrics.cut;

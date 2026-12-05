@@ -44,20 +44,20 @@ Individual partitions(Hypergraph& hg,
   context.evolutionary.parent1 = &parents.first.partition();
   context.evolutionary.parent2 = &parents.second.partition();
 #ifndef NDEBUG
-  ASSERT(parents.first.fitness() == ([](Hypergraph& hg, const Parents& parents) -> int {
+  SLOW_DEBUG_DO(ASSERT(parents.first.fitness() == ([](Hypergraph& hg, const Parents& parents) -> int {
         hg.setPartition(parents.first.partition());
         HyperedgeWeight metric = metrics::km1(hg);
         hg.reset();
         return metric;
-      })(hg, parents));
+      })(hg, parents)));
   DBG << "initial" << V(metrics::km1(hg)) << V(metrics::imbalance(hg, context));
 
-  ASSERT(parents.second.fitness() == ([](Hypergraph& hg, const Parents& parents) -> int {
+  SLOW_DEBUG_DO(ASSERT(parents.second.fitness() == ([](Hypergraph& hg, const Parents& parents) -> int {
         hg.setPartition(parents.second.partition());
         HyperedgeWeight metric = metrics::km1(hg);
         hg.reset();
         return metric;
-      })(hg, parents));
+      })(hg, parents)));
 
 #endif
 

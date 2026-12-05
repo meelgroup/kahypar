@@ -243,7 +243,7 @@ class LabelPropagationInitialPartitioner : public IInitialPartitioner,
       if (_valid_parts[target_part]) {
         _tmp_scores[target_part] -= internal_weight;
 
-        ASSERT([&]() {
+        SLOW_DEBUG_DO(ASSERT([&]() {
             ds::FastResetFlagArray<> bv(_hg.initialNumNodes());
             Gain gain = GainComputation::calculateGain(_hg, hn, target_part, bv);
             if (_tmp_scores[target_part] != gain) {
@@ -258,7 +258,7 @@ class LabelPropagationInitialPartitioner : public IInitialPartitioner,
               return false;
             }
             return true;
-          } (), "Calculated gain is invalid");
+          } (), "Calculated gain is invalid"));
 
 
         if ((_hg.partWeight(target_part) + hn_weight
@@ -315,7 +315,7 @@ class LabelPropagationInitialPartitioner : public IInitialPartitioner,
         ASSERT(target_part != source_part, V(target_part));
         _tmp_scores[target_part] -= internal_weight;
 
-        ASSERT([&]() {
+        SLOW_DEBUG_DO(ASSERT([&]() {
             ds::FastResetFlagArray<> bv(_hg.initialNumNodes());
             Gain gain = GainComputation::calculateGain(_hg, hn, target_part, bv);
             if (_tmp_scores[target_part] != gain) {
@@ -330,7 +330,7 @@ class LabelPropagationInitialPartitioner : public IInitialPartitioner,
               return false;
             }
             return true;
-          } (), "Calculated gain is invalid");
+          } (), "Calculated gain is invalid"));
 
         if ((_hg.partWeight(target_part) + hn_weight
              <= _context.initial_partitioning.upper_allowed_partition_weight[target_part]) &&

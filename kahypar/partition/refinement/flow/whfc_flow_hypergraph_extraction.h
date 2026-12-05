@@ -30,10 +30,7 @@
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Weffc++"
 
-#include <WHFC/datastructure/flow_hypergraph_builder.h>
-#include <WHFC/datastructure/node_border.h>
-#include "WHFC/datastructure/flow_hypergraph.h"
-#include "WHFC/datastructure/queue.h"
+#include "kahypar/partition/refinement/flow/whfc.h"
 
 #pragma GCC diagnostic pop
 

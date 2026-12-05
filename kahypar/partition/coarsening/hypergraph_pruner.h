@@ -182,7 +182,7 @@ class HypergraphPruner {
     }
 
 
-    ASSERT([&]() {
+    SLOW_DEBUG_DO(ASSERT([&]() {
         for (auto edge_it = hypergraph.incidentEdges(memento.contraction_memento.u).first;
              edge_it != hypergraph.incidentEdges(memento.contraction_memento.u).second; ++edge_it) {
           _contained_hypernodes.reset();
@@ -209,7 +209,7 @@ class HypergraphPruner {
           }
         }
         return true;
-      } (), "parallel HE removal failed");
+      } (), "parallel HE removal failed"));
 
 
     return removed_parallel_hes;

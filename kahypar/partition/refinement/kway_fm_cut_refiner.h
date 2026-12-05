@@ -595,7 +595,7 @@ class KWayFMRefiner final : public IRefiner,
 
     fullUpdate<only_update_cache>(moved_hn, from_part, to_part, he);
 
-    ASSERT([&]() {
+    SLOW_DEBUG_DO(ASSERT([&]() {
         // all border nodes will be activate, except fixed vertices
         for (const HypernodeID& pin : _hg.pins(he)) {
           if (!only_update_cache && !_hg.isFixedVertex(pin) &&
@@ -607,7 +607,7 @@ class KWayFMRefiner final : public IRefiner,
           }
         }
         return true;
-      } (), "Pins of HE" << he << "are not activated correctly");
+      } (), "Pins of HE" << he << "are not activated correctly"));
   }
 
   template <bool only_update_cache = false>
@@ -641,7 +641,7 @@ class KWayFMRefiner final : public IRefiner,
     connectivityAndDeltaGainUpdateForHEsRemainingLoose<only_update_cache>(
       moved_hn, from_part, to_part, he);
 
-    ASSERT([&]() {
+    SLOW_DEBUG_DO(ASSERT([&]() {
         HypernodeID count = 0;
         for (const HypernodeID& pin : _hg.pins(he)) {
           // - All border HNs which are not fixed vertices are active
@@ -663,7 +663,7 @@ class KWayFMRefiner final : public IRefiner,
           }
         }
         return count >= 2;
-      } (), " ");
+      } (), " "));
   }
 
 
@@ -674,7 +674,7 @@ class KWayFMRefiner final : public IRefiner,
                                                 const HyperedgeID he) {
     fullUpdate<only_update_cache>(moved_hn, from_part, to_part, he);
 
-    ASSERT([&]() {
+    SLOW_DEBUG_DO(ASSERT([&]() {
         // If a HE becomes locked, the activation of its pins will definitely
         // happen because it not has to be a cut HE, except the pin is a fixed vertex
         for (const HypernodeID& pin : _hg.pins(he)) {
@@ -688,7 +688,7 @@ class KWayFMRefiner final : public IRefiner,
           }
         }
         return true;
-      } (), "Loose HE" << he << "becomes locked, but not all pins are active");
+      } (), "Loose HE" << he << "becomes locked, but not all pins are active"));
   }
 
   template <bool only_update_cache = false>

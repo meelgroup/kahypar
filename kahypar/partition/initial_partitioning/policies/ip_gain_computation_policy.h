@@ -258,7 +258,7 @@ class FMGainComputationPolicy {
     } else {
       deltaGainUpdateforAssignedPart(hg, context, pq, hn, from, to);
     }
-    ASSERT([&]() {
+    SLOW_DEBUG_DO(ASSERT([&]() {
         for (const HyperedgeID& he : hg.incidentEdges(hn)) {
           for (const HypernodeID& node : hg.pins(he)) {
             if (node != hn && !hg.isFixedVertex(node)) {
@@ -281,7 +281,7 @@ class FMGainComputationPolicy {
           }
         }
         return true;
-      } (), "Error");
+      } (), "Error"));
   }
 
   static GainType getType() {
