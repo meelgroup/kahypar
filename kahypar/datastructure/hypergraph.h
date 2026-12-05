@@ -2827,8 +2827,10 @@ removeIdenticalNodes(Hypergraph& hypergraph) {
       contained_hyperedges.reset();
       // check if incident nets of HN l == incident nets of HN hn
       bool is_same = false;
+      // contract() requires both free or both fixed to the same block
       if (hypergraph.nodeDegree(representative) ==
-          hypergraph.nodeDegree(hn)) {
+          hypergraph.nodeDegree(hn) &&
+          hypergraph.fixedVertexPartID(representative) == hypergraph.fixedVertexPartID(hn)) {
         for (const auto he : hypergraph.incidentEdges(representative)) {
           contained_hyperedges.set(he, true);
         }
