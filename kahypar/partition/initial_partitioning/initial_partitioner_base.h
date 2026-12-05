@@ -126,7 +126,9 @@ class InitialPartitionerBase {
       const bool is_feasible_partition = current_imbalance <= _context.partition.epsilon;
       const bool is_best_cut_feasible_paritition = best_imbalance <= _context.partition.epsilon;
 
-      if ((improved_metric && (is_feasible_partition || improved_imbalance)) ||
+      // i == 0: the imbalance can be inf/NaN (a block with zero perfect weight), so
+      // without it no run might be kept and the all-zero best_partition break fixed vertices
+      if (i == 0 || (improved_metric && (is_feasible_partition || improved_imbalance)) ||
           (equal_metric && improved_imbalance) ||
           (is_feasible_partition && !is_best_cut_feasible_paritition)) {
         best_quality = current_quality;
