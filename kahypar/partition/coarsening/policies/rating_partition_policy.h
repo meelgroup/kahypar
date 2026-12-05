@@ -38,13 +38,15 @@ class NormalPartitionPolicy final : public meta::PolicyBase {
 
 class EvoPartitionPolicy final : public meta::PolicyBase {
  public:
-  KAHYPAR_ATTRIBUTE_ALWAYS_INLINE static inline bool accept(const Hypergraph&,
+  KAHYPAR_ATTRIBUTE_ALWAYS_INLINE static inline bool accept(const Hypergraph& hypergraph,
                                                             const Context& context,
                                                             const HypernodeID& u,
                                                             const HypernodeID& v) {
     ASSERT(context.evolutionary.parent1 != nullptr);
     ASSERT(context.evolutionary.parent2 != nullptr);
-    return (*context.evolutionary.parent1)[u] == (*context.evolutionary.parent1)[v] &&
+    // V-cycles after a combine coarsen the offspring's partition, which neither parent has
+    return hypergraph.partID(u) == hypergraph.partID(v) &&
+           (*context.evolutionary.parent1)[u] == (*context.evolutionary.parent1)[v] &&
            (*context.evolutionary.parent2)[u] == (*context.evolutionary.parent2)[v];
   }
 };
