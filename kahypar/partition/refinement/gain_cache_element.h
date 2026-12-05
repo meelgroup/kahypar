@@ -158,7 +158,7 @@ class CacheElement {
 
   KAHYPAR_ATTRIBUTE_ALWAYS_INLINE bool contains(const PartitionID part) const {
     ASSERT(part < _k, V(part));
-    ASSERT([&]() {
+    SLOW_DEBUG_DO(ASSERT([&]() {
         const PartitionID index = sparse(part).index;
         if (index < _size && dense(index) == part && gain(part) == Gain(kNotCached)) {
           LOG << "contained but invalid gain";
@@ -172,7 +172,7 @@ class CacheElement {
           return false;
         }
         return true;
-      } (), "Cache Element Inconsistent");
+      } (), "Cache Element Inconsistent"));
     return sparse(part).index != kInvalidPart;
   }
 
@@ -190,7 +190,7 @@ class CacheElement {
   }
 
   const PartitionID & dense(const PartitionID part) const {
-    ASSERT(part < _k, V(part));
+    SLOW_DEBUG_DO(ASSERT(part < _k, V(part)));
     return *(&_size + 1 + part);
   }
 
@@ -200,7 +200,7 @@ class CacheElement {
   }
 
   const Element & sparse(const PartitionID part) const {
-    ASSERT(part < _k, V(part));
+    SLOW_DEBUG_DO(ASSERT(part < _k, V(part)));
     return reinterpret_cast<const Element*>(&_size + 1 + _k)[part];
   }
 

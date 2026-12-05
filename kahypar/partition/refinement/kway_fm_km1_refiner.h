@@ -798,7 +798,7 @@ class KWayKMinusOneRefiner final : public IRefiner,
       ASSERT((_hg.partWeight(part) < _context.partition.max_part_weights[part] ?
               _pq.isEnabled(part) : !_pq.isEnabled(part)), V(part));
       // Assert that we only perform delta-gain updates on moves that are not stale!
-      ASSERT(Base::hypernodeIsConnectedToPart(pin, part), V(pin) << V(part));
+      SLOW_DEBUG_DO(ASSERT(Base::hypernodeIsConnectedToPart(pin, part), V(pin) << V(part)));
       ASSERT(_hg.partID(pin) != part, V(pin) << V(part));
 
       DBG << "updating gain of HN" << pin
@@ -879,8 +879,8 @@ class KWayKMinusOneRefiner final : public IRefiner,
         ASSERT(!_gain_cache.entryExists(hn, source_part), V(hn) << V(source_part));
         continue;
       }
-      ASSERT(target_part.value - internal == gainInducedByHypergraph(hn, target_part.key),
-             V(gainInducedByHypergraph(hn, target_part.key)) << V(target_part.value - internal));
+      SLOW_DEBUG_DO(ASSERT(target_part.value - internal == gainInducedByHypergraph(hn, target_part.key),
+             V(gainInducedByHypergraph(hn, target_part.key)) << V(target_part.value - internal)));
       DBGC(hn == hn_to_debug) << V(target_part.key) << V(target_part.value - internal);
       _gain_cache.initializeEntry(hn, target_part.key, target_part.value - internal);
     }

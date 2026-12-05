@@ -250,7 +250,7 @@ class HypergraphPruner {
   void createFingerprints(Hypergraph& hypergraph, const HypernodeID u) {
     _fingerprints.clear();
     for (const HyperedgeID& he : hypergraph.incidentEdges(u)) {
-      ASSERT([&]() {
+      SLOW_DEBUG_DO(ASSERT([&]() {
           size_t correct_hash = Hypergraph::kEdgeHashSeed;
           for (const HypernodeID& pin : hypergraph.pins(he)) {
             correct_hash += math::hash(pin);
@@ -261,7 +261,7 @@ class HypergraphPruner {
             return false;
           }
           return true;
-        } (), V(he));
+        } (), V(he)));
       DBG << "Fingerprint for HE" << he << "= {" << he << "," << hypergraph.edgeHash(he)
           << "," << hypergraph.edgeSize(he) << "}";
       _fingerprints.emplace_back(Fingerprint { he, hypergraph.edgeHash(he) });

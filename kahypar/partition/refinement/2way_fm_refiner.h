@@ -151,8 +151,8 @@ class TwoWayFMRefiner final : public IRefiner,
     _gain_cache.clear();
     for (const HypernodeID& hn : _hg.nodes()) {
       _gain_cache.setValue(hn, computeGain(hn));
-      ASSERT(_gain_cache.value(hn) == computeGain(hn), V(hn)
-             << V(_gain_cache.value(hn)) << V(computeGain(hn)));
+      SLOW_DEBUG_DO(ASSERT(_gain_cache.value(hn) == computeGain(hn), V(hn)
+             << V(_gain_cache.value(hn)) << V(computeGain(hn))));
     }
   }
 
@@ -350,7 +350,7 @@ class TwoWayFMRefiner final : public IRefiner,
                         const PartitionID to_part,
                         const HypernodeWeightArray& max_allowed_part_weights) {
     const Gain temp = _gain_cache.value(moved_hn);
-    ASSERT(-temp == computeGain(moved_hn), V(moved_hn));
+    SLOW_DEBUG_DO(ASSERT(-temp == computeGain(moved_hn), V(moved_hn)));
     const Gain rb_delta = _gain_cache.delta(moved_hn);
     _gain_cache.setNotCached(moved_hn);
     for (const HyperedgeID& he : _hg.incidentEdges(moved_hn)) {

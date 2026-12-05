@@ -1414,10 +1414,10 @@ class GenericHypergraph {
     enableEdge(he);
     resetPartitionPinCounts(he);
     for (const HypernodeID& pin : pins(he)) {
-      ASSERT(std::count(hypernode(pin).incidentNets().begin(),
+      SLOW_DEBUG_DO(ASSERT(std::count(hypernode(pin).incidentNets().begin(),
                         hypernode(pin).incidentNets().end(), he)
              == 0,
-             "HN" << pin << "is already connected to HE" << he);
+             "HN" << pin << "is already connected to HE" << he));
       DBG << "re-adding pin" << pin << "to HE" << he;
       hypernode(pin).incidentNets().push_back(he);
       if (partID(pin) != kInvalidPartition) {
@@ -1446,10 +1446,10 @@ class GenericHypergraph {
     enableEdge(he);
     resetPartitionPinCounts(he);
     for (const HypernodeID& pin : pins(he)) {
-      ASSERT(std::count(hypernode(pin).incidentNets().begin(),
+      SLOW_DEBUG_DO(ASSERT(std::count(hypernode(pin).incidentNets().begin(),
                         hypernode(pin).incidentNets().end(), he)
              == 0,
-             "HN" << pin << "is already connected to HE" << he);
+             "HN" << pin << "is already connected to HE" << he));
       DBG << "re-adding pin" << pin << "to HE" << he;
       hypernode(pin).incidentNets().push_back(he);
       if (partID(pin) != kInvalidPartition) {

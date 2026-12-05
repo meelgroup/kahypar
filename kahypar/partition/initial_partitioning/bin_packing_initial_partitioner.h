@@ -67,14 +67,14 @@ class BinPackingInitialPartitioner : public IInitialPartitioner,
       }
     }
 
-    ASSERT([&]() {
+    SLOW_DEBUG_DO(ASSERT([&]() {
       for (const HypernodeID& hn : _hg.nodes()) {
         if (std::find(_descending_nodes.cbegin(), _descending_nodes.cend(), hn) == _descending_nodes.cend()) {
           return false;
         }
       }
       return true;
-    } (),"The extracted nodes do not match the nodes in the hypergraph.");
+    } (),"The extracted nodes do not match the nodes in the hypergraph."));
   }
 
   void partitionImpl() override final {

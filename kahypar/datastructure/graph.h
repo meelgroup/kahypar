@@ -232,18 +232,18 @@ class Graph {
   }
 
   std::pair<EdgeIterator, EdgeIterator> incidentEdges(const NodeID node) const {
-    ASSERT(node < numNodes(), "NodeID" << node << "doesn't exist!");
+    SLOW_DEBUG_DO(ASSERT(node < numNodes(), "NodeID" << node << "doesn't exist!"));
     return std::make_pair(_edges.cbegin() + _adj_array[node],
                           _edges.cbegin() + _adj_array[static_cast<size_t>(node) + 1]);
   }
 
   EdgeIterator firstEdge(const NodeID node) const {
-    ASSERT(node < numNodes(), "NodeID" << node << "doesn't exist!");
+    SLOW_DEBUG_DO(ASSERT(node < numNodes(), "NodeID" << node << "doesn't exist!"));
     return _edges.cbegin() + _adj_array[node];
   }
 
   EdgeIterator firstInvalidEdge(const NodeID node) const {
-    ASSERT(node < numNodes(), "NodeID" << node << "doesn't exist!");
+    SLOW_DEBUG_DO(ASSERT(node < numNodes(), "NodeID" << node << "doesn't exist!"));
     return _edges.cbegin() + _adj_array[static_cast<size_t>(node) + 1];
   }
 
@@ -257,17 +257,17 @@ class Graph {
   }
 
   size_t degree(const NodeID node) const {
-    ASSERT(node < numNodes(), "NodeID" << node << "doesn't exist!");
+    SLOW_DEBUG_DO(ASSERT(node < numNodes(), "NodeID" << node << "doesn't exist!"));
     return static_cast<size_t>(_adj_array[static_cast<size_t>(node) + 1] - _adj_array[node]);
   }
 
   EdgeWeight weightedDegree(const NodeID node) const {
-    ASSERT(node < numNodes(), "NodeID" << node << "doesn't exist!");
+    SLOW_DEBUG_DO(ASSERT(node < numNodes(), "NodeID" << node << "doesn't exist!"));
     return _weighted_degree[node];
   }
 
   EdgeWeight selfloopWeight(const NodeID node) const {
-    ASSERT(node < numNodes(), "NodeID" << node << "doesn't exist!");
+    SLOW_DEBUG_DO(ASSERT(node < numNodes(), "NodeID" << node << "doesn't exist!"));
     return _selfloop_weight[node];
   }
 
@@ -277,7 +277,7 @@ class Graph {
   }
 
   ClusterID hypernodeClusterID(const HypernodeID hn) const {
-    ASSERT(_hypernode_mapping[hn] != kInvalidNode);
+    SLOW_DEBUG_DO(ASSERT(_hypernode_mapping[hn] != kInvalidNode));
     return _cluster_id[_hypernode_mapping[hn]];
   }
 
@@ -286,7 +286,7 @@ class Graph {
   }
 
   ClusterID clusterID(const NodeID node) const {
-    ASSERT(node < numNodes(), V(node));
+    SLOW_DEBUG_DO(ASSERT(node < numNodes(), V(node)));
     return _cluster_id[node];
   }
 
@@ -677,7 +677,7 @@ class Graph {
       }
     }
 
-    ASSERT([&]() {
+    SLOW_DEBUG_DO(ASSERT([&]() {
           // Check Hypernodes in Graph
           for (const HypernodeID& hn : hg.nodes()) {
             if (hg.nodeDegree(hn) != degree(_hypernode_mapping[hn])) {
@@ -703,7 +703,7 @@ class Graph {
             }
           }
           return true;
-        } (), "Graph is not equivalent with hypergraph");
+        } (), "Graph is not equivalent with hypergraph"));
   }
 
 
@@ -761,7 +761,7 @@ class Graph {
     }
 
 
-    ASSERT([&]() {
+    SLOW_DEBUG_DO(ASSERT([&]() {
           // Check Hypernodes in Graph
           for (const HypernodeID& hn : hg.nodes()) {
             if (hg.nodeDegree(hn) != degree(_hypernode_mapping[hn])) {
@@ -803,7 +803,7 @@ class Graph {
             }
           }
           return true;
-        } (), "Bipartite Graph is not equivalent with hypergraph");
+        } (), "Bipartite Graph is not equivalent with hypergraph"));
   }
 
   NodeID _num_nodes;
