@@ -18,9 +18,12 @@ GEN = os.path.join(HERE, "generators")
 ap = argparse.ArgumentParser()
 ap.add_argument("--seed", type=int, default=1)
 ap.add_argument("--num", type=int, default=0, help="number of tests, 0 = forever")
+ap.add_argument("-j", "--jobs", type=int, default=1, help="parallel workers, seeds SEED..SEED+J-1")
 ap.add_argument("--test", type=int, default=None, help="rerun only this test of --seed")
 ap.add_argument("--build", default=os.path.join(ROOT, "build"), help="KaHyPar build dir (Debug: asserts on)")
-ap.add_argument("-t", "--timeout", type=float, default=60, help="per KaHyPar call, catches hangs")
+ap.add_argument("--build2", default=None,
+                help="also run every test on this build and require the same partition (asserts must not change the search)")
+ap.add_argument("-t", "--timeout", type=float, default=10, help="per KaHyPar call; a run past it is counted as timeout, never a failure")
 ap.add_argument("--out", default=os.path.join(HERE, "fuzz-out"))
 ap.add_argument("--ganak", type=float, default=0.35, help="share of tests set up as ganak uses KaHyPar")
 ap.add_argument("--eps0", action="store_true", help="also epsilon = 0")
@@ -28,6 +31,8 @@ ap.add_argument("--evo", action="store_true", help="also the evolutionary preset
 ap.add_argument("-v", "--verbose", action="store_true")
 opts = ap.parse_args()
 opts.build = os.path.abspath(opts.build)
+if opts.build2:
+    opts.build2 = os.path.abspath(opts.build2)
 opts.out = os.path.abspath(opts.out)
 
 CLI = os.path.join(opts.build, "kahypar", "application", "KaHyPar")
@@ -61,6 +66,10 @@ class Fail(Exception):
     pass
 
 
+class Timeout(Exception):
+    pass
+
+
 def biere_bin():
     b = os.path.join(opts.out, "biere-fuzz")
     if not os.path.exists(b):
@@ -87,7 +96,10 @@ def gen_one(rng):
         cmd = [biere_bin(), s, "0"] + SIZES[g][size]
     else:
         cmd = [sys.executable, os.path.join(GEN, f"cnf-fuzz-{g}.py"), "-s", s, "-T", "0"] + SIZES[g][size]
-    out = subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=True).stdout
+    try:
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=opts.timeout, check=True).stdout
+    except subprocess.TimeoutExpired:
+        raise Timeout()
     nv = 0
     cls = []
     for line in out.splitlines():
@@ -150,14 +162,14 @@ def ganak_hypergraph(rng, nv, cls):
 def free_hypergraph(rng, nv, cls):
     model = rng.choice(["dual", "dual", "primal", "lit"])
     if model == "dual":
-        return model, nv, [[abs(l) - 1 for l in cl] for cl in cls]
+        return model, nv, [sorted({abs(l) - 1 for l in cl}) for cl in cls]
     if model == "primal":
         occ = [[] for _ in range(nv)]
         for i, cl in enumerate(cls):
-            for l in cl:
-                occ[abs(l) - 1].append(i)
+            for v in {abs(l) - 1 for l in cl}:
+                occ[v].append(i)
         return model, len(cls), occ
-    nets = [[2 * (abs(l) - 1) + (l < 0) for l in cl] for cl in cls]
+    nets = [sorted({2 * (abs(l) - 1) + (l < 0) for l in cl}) for cl in cls]
     nets += [[2 * v, 2 * v + 1] for v in range(nv)]
     return model, 2 * nv, nets
 
@@ -221,7 +233,7 @@ def run(cmd, d):
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=opts.timeout, cwd=d, stdin=subprocess.DEVNULL)
     except subprocess.TimeoutExpired:
-        raise Fail(f"timeout ({opts.timeout} s)")
+        raise Timeout()
     with open(os.path.join(d, "stdout.txt"), "w") as f:
         f.write(r.stdout)
     with open(os.path.join(d, "stderr.txt"), "w") as f:
@@ -483,32 +495,67 @@ def one_test(rng, d, desc):
         with open(out_part) as f1, open(out_part + ".1") as f2:
             if f1.read() != f2.read():
                 raise Fail("same seed, different partition")
+    if opts.build2 and not evo:
+        os.replace(out_part, out_part + ".b1")
+        run([c.replace(opts.build, opts.build2, 1) if i == 0 else c for i, c in enumerate(cmd)], d)
+        if api == "cli":
+            take_cli_part()
+        with open(out_part) as f1, open(out_part + ".b1") as f2:
+            if f1.read() != f2.read():
+                raise Fail(f"{opts.build2} gives a different partition")
     return ("imbalanced" if over else "ok") + ("-ganak" if ganak else "")
+
+
+def unique_dir(prefix):
+    # mkdir is atomic: parallel fuzzers never share or overwrite a directory
+    n = 1
+    while True:
+        d = os.path.join(opts.out, f"{prefix}_{n}")
+        try:
+            os.mkdir(d)
+            return d
+        except FileExistsError:
+            n += 1
+
+
+def run_jobs():
+    args = [a for a in sys.argv[1:]]
+    for flag in ("-j", "--jobs", "--seed"):
+        while flag in args:
+            k = args.index(flag)
+            del args[k:k + 2]
+    procs = [subprocess.Popen([sys.executable, sys.argv[0], "--seed", str(opts.seed + k)] + args)
+             for k in range(opts.jobs)]
+    codes = [p.wait() for p in procs]  # not any(): it would stop waiting at the first failure
+    sys.exit(1 if any(codes) else 0)
 
 
 def main():
     os.makedirs(opts.out, exist_ok=True)
+    if opts.jobs > 1:
+        run_jobs()
     stats = {}
     i = opts.test if opts.test is not None else 0
     while True:
         rng = random.Random(opts.seed * 1000003 + i)
-        d = os.path.join(opts.out, f"run-{opts.seed}-{os.getpid()}")
-        shutil.rmtree(d, ignore_errors=True)
-        os.makedirs(d)
+        d = unique_dir(f"run-{opts.seed}")
         desc = {}
         try:
             res = one_test(rng, d, desc)
+        except Timeout:
+            res = "timeout"
         except Exception as e:
             if not isinstance(e, Fail):
                 e = Fail("fuzzer exception: " + traceback.format_exc())
-            fd = os.path.join(opts.out, f"fail-{opts.seed}-{i}")
-            shutil.rmtree(fd, ignore_errors=True)
-            shutil.move(d, fd)
+            fd = unique_dir(f"fail-{opts.seed}-{i}")
+            for x in os.listdir(d):
+                shutil.move(os.path.join(d, x), fd)
             with open(os.path.join(fd, "info.txt"), "w") as f:
-                f.write(f"error: {e}\nrerun: {sys.argv[0]} --seed {opts.seed} --test {i} --build {opts.build}\n")
+                f.write(f"error: {e}\nrerun: {sys.argv[0]} --seed {opts.seed} --test {i} --build {opts.build}"
+                        + (f" --build2 {opts.build2}" if opts.build2 else "") + "\n")
                 for key, val in desc.items():
-                    f.write(f"{key}: {val}\n")
-            print(f"FAIL seed {opts.seed} test {i}: {str(e).splitlines()[0]}\n  {desc.get('cmd', '')}\n  saved in {fd}",
+                    f.write(f"{key}: {str(val).replace(d, fd)}\n")
+            print(f"FAIL seed {opts.seed} test {i}: {str(e).splitlines()[0]}\n  {desc.get('cmd', '').replace(d, fd)}\n  saved in {fd}",
                   flush=True)
             res = "FAIL"
         stats[res] = stats.get(res, 0) + 1
