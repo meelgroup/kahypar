@@ -288,6 +288,17 @@ class InitialPartitionerBase {
     return unassigned_node;
   }
 
+  // for checks: unlike getUnassignedNode() it does not reorder _unassigned_nodes
+  bool hasUnassignedNode() const {
+    for (size_t i = 0; i < _unassigned_node_bound; ++i) {
+      const HypernodeID hn = _unassigned_nodes[i];
+      if (_hg.partID(hn) == _context.initial_partitioning.unassigned_part && !_hg.isFixedVertex(hn)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   HypernodeWeight getMaxHypernodeWeight() {
     return _max_hypernode_weight;
   }

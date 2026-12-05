@@ -84,6 +84,27 @@ static inline HyperedgeWeight hyperedgeCut(const Hypergraph& hg) {
   return cut;
 }
 
+// The cut if hn were in block to, from block ids alone: checks use it instead of moving hn
+// there and back, which would reorder connectivity sets and change the search.
+static inline HyperedgeWeight hyperedgeCutIfMoved(const Hypergraph& hg, const HypernodeID hn,
+                                                  const PartitionID to) {
+  HyperedgeWeight cut = 0;
+  for (const HyperedgeID& he : hg.edges()) {
+    PartitionID first = Hypergraph::kInvalidPartition;
+    for (const HypernodeID& pin : hg.pins(he)) {
+      const PartitionID p = pin == hn ? to : hg.partID(pin);
+      if (p == Hypergraph::kInvalidPartition) continue;
+      if (first == Hypergraph::kInvalidPartition) {
+        first = p;
+      } else if (p != first) {
+        cut += hg.edgeWeight(he);
+        break;
+      }
+    }
+  }
+  return cut;
+}
+
 static inline HyperedgeWeight soed(const Hypergraph& hg) {
   HyperedgeWeight soed = 0;
   for (const HyperedgeID& he : hg.edges()) {

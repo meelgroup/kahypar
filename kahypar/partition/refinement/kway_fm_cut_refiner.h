@@ -159,13 +159,10 @@ class KWayFMRefiner final : public IRefiner,
       ASSERT(!_hg.marked(max_gain_node), V(max_gain_node));
       HEAVY_REFINEMENT_ASSERT(max_gain == gainInducedByHypergraph(max_gain_node, to_part));
       ASSERT(_hg.isBorderNode(max_gain_node));
-      HEAVY_REFINEMENT_ASSERT([&]() {
-          _hg.changeNodePart(max_gain_node, from_part, to_part);
-          ASSERT((current_cut - max_gain) == metrics::hyperedgeCut(_hg),
-                 "cut=" << current_cut - max_gain << "!=" << metrics::hyperedgeCut(_hg));
-          _hg.changeNodePart(max_gain_node, to_part, from_part);
-          return true;
-        } ());
+      HEAVY_REFINEMENT_ASSERT((current_cut - max_gain) ==
+                              metrics::hyperedgeCutIfMoved(_hg, max_gain_node, to_part),
+                              "cut=" << current_cut - max_gain << "!="
+                                     << metrics::hyperedgeCutIfMoved(_hg, max_gain_node, to_part));
 
       // Staleness assertion: The move should be to a part that is in the connectivity superset of
       // the max_gain_node.

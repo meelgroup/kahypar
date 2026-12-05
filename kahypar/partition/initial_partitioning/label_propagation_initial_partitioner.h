@@ -141,14 +141,12 @@ class LabelPropagationInitialPartitioner : public IInitialPartitioner,
           PartitionID source_part = _hg.partID(v);
 #endif
           if (Base::assignHypernodeToPartition(v, max_part)) {
-            ASSERT(
+            SLOW_DEBUG_DO(ASSERT(
               [&]() {
                 ASSERT(GainComputation::getType() == GainType::fm_gain, "Error");
                 if (source_part != -1) {
                   Gain gain = max_move.second;
-                  _hg.changeNodePart(v, max_part, source_part);
-                  HyperedgeWeight cut_before = metrics::hyperedgeCut(_hg);
-                  _hg.changeNodePart(v, source_part, max_part);
+                  HyperedgeWeight cut_before = metrics::hyperedgeCutIfMoved(_hg, v, source_part);
                   if (metrics::hyperedgeCut(_hg) != (cut_before - gain)) {
                     LOG << V(v);
                     LOG << V(source_part);
@@ -162,7 +160,7 @@ class LabelPropagationInitialPartitioner : public IInitialPartitioner,
                 return true;
               } (),
               "Gain calculation failed of hypernode" << v << "failed from part "
-                                                     << source_part << "to" << max_part << "!");
+                                                     << source_part << "to" << max_part << "!"));
 
             converged = false;
           }

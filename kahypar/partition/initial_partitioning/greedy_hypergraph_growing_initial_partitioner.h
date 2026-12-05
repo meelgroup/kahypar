@@ -184,11 +184,8 @@ class GreedyHypergraphGrowingInitialPartitioner : public IInitialPartitioner,
         HEAVY_INITIAL_PARTITIONING_ASSERT([&]() {
             if (_context.initial_partitioning.unassigned_part != -1 &&
                 GainComputation::getType() == GainType::fm_gain) {
-              _hg.changeNodePart(current_hn, current_id,
-                                 _context.initial_partitioning.unassigned_part);
-              const HyperedgeWeight cut_before = metrics::hyperedgeCut(_hg);
-              _hg.changeNodePart(current_hn, _context.initial_partitioning.unassigned_part,
-                                 current_id);
+              const HyperedgeWeight cut_before = metrics::hyperedgeCutIfMoved(
+                _hg, current_hn, _context.initial_partitioning.unassigned_part);
               return metrics::hyperedgeCut(_hg) == (cut_before - current_gain);
             } else {
               return true;
@@ -207,7 +204,10 @@ class GreedyHypergraphGrowingInitialPartitioner : public IInitialPartitioner,
       }
 
       ASSERT([&]() {
-          bool exist_unassigned_node = Base::getUnassignedNode() != kInvalidNode;
+          // assignHypernodeToPartition() never moves the last node out of the unassigned part
+          const PartitionID unassigned = _context.initial_partitioning.unassigned_part;
+          bool exist_unassigned_node = Base::hasUnassignedNode() &&
+                                       (unassigned == -1 || _hg.partSize(unassigned) > 1);
           for (PartitionID part = 0; part < _context.initial_partitioning.k; ++part) {
             if (!_pq.isEnabled(part) && part != _context.initial_partitioning.unassigned_part) {
               if ((exist_unassigned_node && _pq.size(part) > 0) &&
