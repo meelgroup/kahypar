@@ -8,6 +8,7 @@
 *.py~
 *.cfg~
 build/*
+build-*/
 rel2/*
 release127/*
 release128/*
