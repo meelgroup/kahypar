@@ -213,9 +213,15 @@ static inline std::vector<HypernodeID> nodesInDescendingWeightOrder(const Hyperg
 // Preassigns all fixed vertices of the hypergraph to the packer, using a first fit packing.
 template< class BPAlgorithm >
 static inline void preassignFixedVertices(const Hypergraph& hg, const std::vector<HypernodeID>& nodes, std::vector<PartitionID>& parts,
-                                          TwoLevelPacker<BPAlgorithm>& packer, const PartitionID k, const PartitionID rb_range_k) {
+                                          TwoLevelPacker<BPAlgorithm>& packer,
+                                          const std::vector<PartitionID>& num_bins_per_part,
+                                          const PartitionID rb_range_k) {
   const HypernodeWeight avg_bin_weight = (hg.totalWeight() + rb_range_k - 1) / rb_range_k;
-  const PartitionID bins_per_part = (rb_range_k + k - 1) / k;
+  // block b owns bins [first_bin[b], first_bin[b] + num_bins_per_part[b]); for an odd k block 0 has fewer
+  std::vector<PartitionID> first_bin(num_bins_per_part.size(), 0);
+  for (size_t b = 1; b < num_bins_per_part.size(); ++b) {
+    first_bin[b] = first_bin[b - 1] + num_bins_per_part[b - 1];
+  }
 
   for (size_t i = 0; i < nodes.size(); ++i) {
     const HypernodeID hn = nodes[i];
@@ -223,7 +229,8 @@ static inline void preassignFixedVertices(const Hypergraph& hg, const std::vecto
     if (hg.isFixedVertex(hn)) {
       const HypernodeWeight weight = hg.nodeWeight(hn);
       const PartitionID part_id = hg.fixedVertexPartID(hn);
-      const PartitionID start_index = part_id * bins_per_part;
+      const PartitionID start_index = first_bin[part_id];
+      const PartitionID bins_per_part = num_bins_per_part[part_id];
       PartitionID assigned_bin = start_index;
 
       if (bins_per_part > 1) {

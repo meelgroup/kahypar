@@ -90,8 +90,8 @@ class BinPacker final : public IBinPacker {
     }
 
     if (hypergraph.containsFixedVertices()) {
-      ASSERT(context.initial_partitioning.num_bins_per_part[0] >= context.initial_partitioning.num_bins_per_part[1]);
-      preassignFixedVertices<BPAlgorithm>(hypergraph, nodes, parts, packer, context.partition.k, rb_range_k);
+      preassignFixedVertices<BPAlgorithm>(hypergraph, nodes, parts, packer,
+                                          context.initial_partitioning.num_bins_per_part, rb_range_k);
     }
 
     // At the first level, a packing with rb_range_k bins is calculated ...
