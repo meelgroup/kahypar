@@ -757,6 +757,8 @@ static inline void partition(Hypergraph& input_hypergraph,
       }
     }
   }
+  // the setNodePart() calls here and in recursive bisection leave the border counts stale
+  input_hypergraph.initializeNumCutHyperedges();
   DBG << "OPT:" << original_context.partition.objective << "="
       << metrics::objective(input_hypergraph, original_context.partition.objective)
       << V(metrics::imbalance(input_hypergraph, original_context));

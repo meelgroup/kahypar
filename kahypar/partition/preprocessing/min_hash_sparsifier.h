@@ -210,6 +210,8 @@ class MinHashSparsifier {
     for (const auto& vertex_id : original_graph.nodes()) {
       original_graph.setNodePart(vertex_id, coarsaned_graph.partID(_clusters[vertex_id]));
     }
+    // setNodePart() leaves the border counts at 0; restoring removed nets and vertices uses them
+    original_graph.initializeNumCutHyperedges();
   }
 
   const std::vector<HypernodeID> & hnToSparsifiedHnMapping() const {

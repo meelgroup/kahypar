@@ -1425,6 +1425,12 @@ class GenericHypergraph {
       }
       ++_current_num_pins;
     }
+    // a restored large net can be cut: its pins' border counts must include it
+    if (connectivity(he) > 1) {
+      for (const HypernodeID& pin : pins(he)) {
+        ++hypernode(pin).num_incident_cut_hes;
+      }
+    }
   }
 
   /*!
