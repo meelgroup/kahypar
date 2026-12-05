@@ -44,12 +44,14 @@ class BFSStartNodeSelectionPolicy {
     }
 
     if (start_nodes_empty) {
+      HypernodeID start_hn = 0;
       if (UseRandomStartHypernode) {
-        const HypernodeID start_hn = context.randomize.getRandomInt(0, hg.initialNumNodes() - 1);
-        start_nodes[0].push_back(start_hn);
-      } else {
-        start_nodes[0].push_back(0);
+        start_hn = context.randomize.getRandomInt(0, hg.initialNumNodes() - 1);
       }
+      if (!hg.nodeIsEnabled(start_hn)) {
+        start_hn = *hg.nodes().first;
+      }
+      start_nodes[0].push_back(start_hn);
     }
 
     std::vector<HypernodeID> non_touched_hypernodes;
@@ -86,11 +88,13 @@ class BFSStartNodeSelectionPolicy {
               in_queue.set(hn, true);
             }
           }
-          ASSERT(non_touched_hypernodes.size() > 0UL);
-          const int rand_idx = context.randomize.getRandomInt(
-            0, non_touched_hypernodes.size() - 1);
-          lastHypernode = non_touched_hypernodes[rand_idx];
-          non_touched_hypernodes.clear();
+          // empty when the rest of the initial nodes are disabled (e.g. deduplicated)
+          if (!non_touched_hypernodes.empty()) {
+            const int rand_idx = context.randomize.getRandomInt(
+              0, non_touched_hypernodes.size() - 1);
+            lastHypernode = non_touched_hypernodes[rand_idx];
+            non_touched_hypernodes.clear();
+          }
         }
       }
 
