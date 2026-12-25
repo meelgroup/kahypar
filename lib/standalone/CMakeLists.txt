@@ -45,9 +45,6 @@ write_basic_package_version_file(${PROJECT_BINARY_DIR}/kahyparConfigVersion.cmak
 install(FILES ${PROJECT_BINARY_DIR}/kahyparConfigVersion.cmake DESTINATION ${KAHYPAR_CMAKE_DIR})
 install(FILES ${PROJECT_SOURCE_DIR}/LICENSE.txt DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/kahypar)
 
-if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
-  include(CTest)
-  if(BUILD_TESTING)
-    add_subdirectory(${PROJECT_SOURCE_DIR}/tests/standalone ${PROJECT_BINARY_DIR}/tests)
-  endif()
+if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR AND BUILD_TESTING)
+  add_subdirectory(${PROJECT_SOURCE_DIR}/tests/standalone ${PROJECT_BINARY_DIR}/tests)
 endif()

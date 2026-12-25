@@ -119,7 +119,9 @@ class TwoWayFMGainCache {
     if (_cache[index].delta == 0) {
       _used_delta_entries.push_back(index);
     }
-    _cache[index].value += delta;
+    if (_cache[index].value != kNotCached) {
+      _cache[index].value += delta;
+    }
     _cache[index].delta -= delta;
   }
 

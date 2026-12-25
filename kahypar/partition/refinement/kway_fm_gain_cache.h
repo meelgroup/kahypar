@@ -107,8 +107,7 @@ class KwayGainCache {
     DBGC(hn == hn_to_debug) << "addEntryDueToConnectivityIncrease for" << hn
                             << "and part" << part << "new cache entry ="
                             << cacheElement(hn)->gain(part);
-    DBGC(hn == hn_to_debug) << "delta emplace =" << kNotCached - gain;
-    _deltas.emplace_back(hn, part, kNotCached - gain, RollbackAction::do_remove);
+    _deltas.emplace_back(hn, part, gain, RollbackAction::do_remove);
   }
 
   KAHYPAR_ATTRIBUTE_ALWAYS_INLINE void updateFromAndToPartOfMovedHN(const HypernodeID moved_hn,
@@ -120,9 +119,7 @@ class KwayGainCache {
       DBGC(moved_hn == hn_to_debug) << "updateFromAndToPartOfMovedHN(" << moved_hn
                                     << "," << from_part << "," << to_part << ")";
       const Gain to_part_gain = cacheElement(moved_hn)->gain(to_part);
-      _deltas.emplace_back(moved_hn, from_part,
-                           cacheElement(moved_hn)->gain(from_part) + to_part_gain,
-                           RollbackAction::do_remove);
+      _deltas.emplace_back(moved_hn, from_part, -to_part_gain, RollbackAction::do_remove);
       cacheElement(moved_hn)->add(from_part, -to_part_gain);
     } else {
       DBGC(moved_hn == hn_to_debug) << "pseudoremove  for" << moved_hn
@@ -182,12 +179,15 @@ class KwayGainCache {
         DBGC(hn == hn_to_debug) << "rollback:" << "G[" << hn << "," << part << "]="
                                 << cacheElement(hn)->gain(part) << "+" << delta << "="
                                 << (cacheElement(hn)->gain(part) + delta);
-        cacheElement(hn)->update(part, delta);
         if (rit->action == RollbackAction::do_remove) {
-          ASSERT(cacheElement(hn)->gain(part) == kNotCached, V(hn));
+          // here, delta is the gain the entry was added with
+          ASSERT(cacheElement(hn)->gain(part) == delta, V(hn));
           cacheElement(hn)->remove(part);
+        } else {
+          cacheElement(hn)->update(part, delta);
         }
       } else {
+        ASSERT(rit->action != RollbackAction::do_remove, V(hn) << V(part));
         DBGC(hn == hn_to_debug) << "rollback: SET" << "set G[" << hn << "," << part << "]=" << delta;
         cacheElement(hn)->set(part, delta);
         if (rit->action == RollbackAction::do_add) {
