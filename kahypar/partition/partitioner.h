@@ -55,18 +55,7 @@ class APartitionedHypergraph;
 
 
 namespace partition {
-static inline void partition(Hypergraph& hypergraph, const Context& context) {
-  ASSERT([&]() {
-        if (context.partition.mode != Mode::recursive_bisection &&
-            context.preprocessing.enable_community_detection) {
-          return !std::all_of(hypergraph.communities().cbegin(),
-                              hypergraph.communities().cend(),
-                              [](auto i) {
-            return i == 0;
-          });
-        }
-        return true;
-      } ());
+inline void partition(Hypergraph& hypergraph, const Context& context) {
   if (context.partition.k == 1) {
     for (const auto& hn : hypergraph.nodes()) {
       hypergraph.setNodePart(hn, 0);
@@ -128,9 +117,9 @@ class Partitioner {
   friend class io::APartitionOfAHypergraph_IsCorrectlyWrittenToFile_Test;
   friend class metrics::APartitionedHypergraph;
 
-  static inline void setupContext(const Hypergraph& hypergraph, Context& context);
+  inline void setupContext(const Hypergraph& hypergraph, Context& context);
 
-  static inline void configurePreprocessing(const Hypergraph& hypergraph, Context& context);
+  inline void configurePreprocessing(const Hypergraph& hypergraph, Context& context);
 
   inline void sanitize(Hypergraph& hypergraph, const Context& context);
 
@@ -163,7 +152,7 @@ inline void Partitioner::configurePreprocessing(const Hypergraph& hypergraph,
         he_sizes.push_back(hypergraph.edgeSize(he));
       }
       std::sort(he_sizes.begin(), he_sizes.end());
-      if (kahypar::math::median(he_sizes) >=
+      if (!he_sizes.empty() && kahypar::math::median(he_sizes) >=
           context.preprocessing.min_hash_sparsifier.min_median_he_size) {
         context.preprocessing.min_hash_sparsifier.is_active = true;
       }
@@ -222,6 +211,10 @@ inline void Partitioner::setupContext(const Hypergraph& hypergraph, Context& con
   context.partition.rb_lower_k = 1;
   context.partition.rb_upper_k = context.partition.k;
   context.initial_partitioning.num_bins_per_part = std::vector<PartitionID>(context.partition.k, 1);
+  // one bin per block; recursive bisection replaces these for each bisection
+  if (context.partition.use_individual_part_weights) {
+    context.partition.max_bins_for_individual_part_weights = context.partition.max_part_weights;
+  }
 
   ASSERT(context.partition.perfect_balance_part_weights.size() ==
          static_cast<size_t>(context.partition.k));

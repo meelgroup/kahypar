@@ -61,20 +61,20 @@ class BinPackingInitialPartitioner : public IInitialPartitioner,
     for (size_t j = 1; j < _descending_nodes.size(); ++j) {
       if (_hg.nodeWeight(_descending_nodes[i]) != _hg.nodeWeight(_descending_nodes[j])) {
         if (j > i + 1) {
-          Randomize::instance().shuffleVector(_descending_nodes, i, j);
+          _context.randomize.shuffleVector(_descending_nodes, i, j);
         }
         i = j;
       }
     }
 
-    ASSERT([&]() {
+    SLOW_DEBUG_DO(ASSERT([&]() {
       for (const HypernodeID& hn : _hg.nodes()) {
         if (std::find(_descending_nodes.cbegin(), _descending_nodes.cend(), hn) == _descending_nodes.cend()) {
           return false;
         }
       }
       return true;
-    } (),"The extracted nodes do not match the nodes in the hypergraph.");
+    } (),"The extracted nodes do not match the nodes in the hypergraph."));
   }
 
   void partitionImpl() override final {

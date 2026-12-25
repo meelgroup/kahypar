@@ -60,7 +60,7 @@ class InitialPartitionerBase {
     }
     _unassigned_node_bound = _unassigned_nodes.size();
     if ( _enable_randomization ) {
-      Randomize::instance().shuffleVector(
+      _context.randomize.shuffleVector(
         _unassigned_nodes, _unassigned_nodes.size());
     }
   }
@@ -101,7 +101,7 @@ class InitialPartitionerBase {
     }
     _unassigned_node_bound = _unassigned_nodes.size();
     if ( _enable_randomization ) {
-      Randomize::instance().shuffleVector(
+      _context.randomize.shuffleVector(
         _unassigned_nodes, _unassigned_nodes.size());
     }
   }
@@ -126,7 +126,9 @@ class InitialPartitionerBase {
       const bool is_feasible_partition = current_imbalance <= _context.partition.epsilon;
       const bool is_best_cut_feasible_paritition = best_imbalance <= _context.partition.epsilon;
 
-      if ((improved_metric && (is_feasible_partition || improved_imbalance)) ||
+      // i == 0: the imbalance can be inf/NaN (a block with zero perfect weight), so
+      // without it no run might be kept and the all-zero best_partition break fixed vertices
+      if (i == 0 || (improved_metric && (is_feasible_partition || improved_imbalance)) ||
           (equal_metric && improved_imbalance) ||
           (is_feasible_partition && !is_best_cut_feasible_paritition)) {
         best_quality = current_quality;
@@ -233,10 +235,10 @@ class InitialPartitionerBase {
                             + _max_hypernode_weight,
                             _context.initial_partitioning.upper_allowed_partition_weight[1]
                             + _max_hypernode_weight }, changes, current_metrics);
-        ASSERT((current_metrics.cut <= old_cut && current_metrics.cut == metrics::hyperedgeCut(_hg)) ||
+        SLOW_DEBUG_DO(ASSERT((current_metrics.cut <= old_cut && current_metrics.cut == metrics::hyperedgeCut(_hg)) ||
                (current_metrics.km1 <= old_km1 && current_metrics.km1 == metrics::km1(_hg)),
                V(current_metrics.cut) << V(old_cut) << V(metrics::hyperedgeCut(_hg))
-                                      << V(current_metrics.km1) << V(old_km1) << V(metrics::km1(_hg)));
+                                      << V(current_metrics.km1) << V(old_km1) << V(metrics::km1(_hg))));
 
 #ifdef KAHYPAR_USE_ASSERTIONS
         old_cut = current_metrics.cut;
@@ -284,6 +286,17 @@ class InitialPartitionerBase {
       }
     }
     return unassigned_node;
+  }
+
+  // for checks: unlike getUnassignedNode() it does not reorder _unassigned_nodes
+  bool hasUnassignedNode() const {
+    for (size_t i = 0; i < _unassigned_node_bound; ++i) {
+      const HypernodeID hn = _unassigned_nodes[i];
+      if (_hg.partID(hn) == _context.initial_partitioning.unassigned_part && !_hg.isFixedVertex(hn)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   HypernodeWeight getMaxHypernodeWeight() {

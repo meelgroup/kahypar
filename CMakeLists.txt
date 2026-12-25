@@ -1,13 +1,30 @@
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.15)
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules)
 
-project(KaHyPar CXX C)
+project(KaHyPar VERSION 1.4.0 LANGUAGES CXX C)
 set(PROJECT_VENDOR "Sebastian Schlag")
 set(PROJECT_CONTACT "kahypar@sebastianschlag.de")
 set(PROJECT_URL "http://www.kahypar.org")
 set(PROJECT_DESCRIPTION "KaHyPar: Karlsruhe Hypergraph Partitioning")
 
 set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+  option(KAHYPAR_LIBRARY_ONLY "Build only the library: needs neither Boost nor other dependencies" OFF)
+else()
+  option(KAHYPAR_LIBRARY_ONLY "Build only the library: needs neither Boost nor other dependencies" ON)
+endif()
+if(KAHYPAR_LIBRARY_ONLY)
+  if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    include(CTest)
+    if(NOT CMAKE_BUILD_TYPE)
+      set(CMAKE_BUILD_TYPE Release)
+    endif()
+  endif()
+  add_subdirectory(lib/standalone)
+  return()
+endif()
 
 include(CTest)
 
@@ -85,41 +102,16 @@ if(KAHYPAR_INPUT_VALIDATION_PROMOTE_WARNINGS_TO_ERRORS)
   add_compile_definitions(KAHYPAR_INPUT_VALIDATION_PROMOTE_WARNINGS_TO_ERRORS)
 endif(KAHYPAR_INPUT_VALIDATION_PROMOTE_WARNINGS_TO_ERRORS)
 
-# defintions for heavy asserts
-option(KAHYPAR_ENABLE_HEAVY_DATA_STRUCTURE_ASSERTIONS
-  "Enable costly assertions for data structures." ON)
-
-option(KAHYPAR_ENABLE_HEAVY_PREPROCESSING_ASSERTIONS
-  "Enable costly assertions in preprocessing phase." ON)
-
-option(KAHYPAR_ENABLE_HEAVY_COARSENING_ASSERTIONS
-  "Enable costly assertions in coarsening phase." ON)
-
-option(KAHYPAR_ENABLE_HEAVY_INITIAL_PARTITIONING_ASSERTIONS
-  "Enable costly assertions in initial partitioning phase." ON)
-
-option(KAHYPAR_ENABLE_HEAVY_REFINEMENT_ASSERTIONS
-  "Enable costly assertions in refinement phase." ON)
-
-if(KAHYPAR_ENABLE_HEAVY_DATA_STRUCTURE_ASSERTIONS)
-  add_compile_definitions(KAHYPAR_ENABLE_HEAVY_DATA_STRUCTURE_ASSERTIONS)
-endif(KAHYPAR_ENABLE_HEAVY_DATA_STRUCTURE_ASSERTIONS)
-
-if(KAHYPAR_ENABLE_HEAVY_PREPROCESSING_ASSERTIONS)
-  add_compile_definitions(KAHYPAR_ENABLE_HEAVY_PREPROCESSING_ASSERTIONS)
-endif(KAHYPAR_ENABLE_HEAVY_PREPROCESSING_ASSERTIONS)
-
-if(KAHYPAR_ENABLE_HEAVY_COARSENING_ASSERTIONS)
-  add_compile_definitions(KAHYPAR_ENABLE_HEAVY_COARSENING_ASSERTIONS)
-endif(KAHYPAR_ENABLE_HEAVY_COARSENING_ASSERTIONS)
-
-if(KAHYPAR_ENABLE_HEAVY_INITIAL_PARTITIONING_ASSERTIONS)
-  add_compile_definitions(KAHYPAR_ENABLE_HEAVY_INITIAL_PARTITIONING_ASSERTIONS)
-endif(KAHYPAR_ENABLE_HEAVY_INITIAL_PARTITIONING_ASSERTIONS)
-
-if(KAHYPAR_ENABLE_HEAVY_REFINEMENT_ASSERTIONS)
-  add_compile_definitions(KAHYPAR_ENABLE_HEAVY_REFINEMENT_ASSERTIONS)
-endif(KAHYPAR_ENABLE_HEAVY_REFINEMENT_ASSERTIONS)
+option(KAHYPAR_SLOW_DEBUG
+  "Expensive consistency checks: SLOW_DEBUG_DO() and the heavy assertions. Only to hunt a hard bug (scripts/build_slow_debug.sh)." OFF)
+if(KAHYPAR_SLOW_DEBUG)
+  add_compile_definitions(KAHYPAR_SLOW_DEBUG
+    KAHYPAR_ENABLE_HEAVY_DATA_STRUCTURE_ASSERTIONS
+    KAHYPAR_ENABLE_HEAVY_PREPROCESSING_ASSERTIONS
+    KAHYPAR_ENABLE_HEAVY_COARSENING_ASSERTIONS
+    KAHYPAR_ENABLE_HEAVY_INITIAL_PARTITIONING_ASSERTIONS
+    KAHYPAR_ENABLE_HEAVY_REFINEMENT_ASSERTIONS)
+endif()
 
 add_compile_definitions(KAHYPAR_BUILD)
 
@@ -270,26 +262,23 @@ if(NOT MSVC)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-unused-function")
   endif()
 
+  # accurate perf record --call-graph=fp profiles
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fno-omit-frame-pointer")
+
   include(CheckCXXCompilerFlag)
   check_cxx_compiler_flag(-mcrc32 KAHYPAR_HAS_CRC32)
   if(KAHYPAR_HAS_CRC32)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -mcrc32")
   endif()
 
-  if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}  -std=c++1y")
+  # Debug runs optimized so it stays close to Release speed; expensive checks are KAHYPAR_SLOW_DEBUG
+  if(NOT CMAKE_CXX_FLAGS_DEBUG MATCHES "-O")
+    set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -O2")
   endif()
-
   set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -pthread -g3")
 
-  if(CMAKE_SYSTEM_NAME MATCHES "Darwin" AND CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "arm64")
-    # M1 doesn't seem to support -mtune=native -march=native
-    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3")
-    set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-O3 -g3 ")
-  else()
-    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3 -mtune=native -march=native")
-    set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-O3 -mtune=native -march=native -g3 ")
-  endif()
+  set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3")
+  set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-O3 -g3 ")
 
 if(DEFINED ENV{TRAVIS_ENV})
   set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -mno-avx")

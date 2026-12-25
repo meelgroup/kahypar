@@ -366,7 +366,7 @@ TEST_F(BinPackingTest, PackingFixedVerticesOneLevel) {
   ASSERT_EQ(result.at(3), 1);
 
   initializeWeights({4, 3, 2, 1});
-  result = applyTwoLevelPacking<WorstFit>({7, 7, 7}, {2, 2, 2}, 3, 0, {0, 0, 2, 2});
+  result = applyTwoLevelPacking<WorstFit>({7, 7, 7}, {1, 1, 1}, 3, 0, {0, 0, 2, 2});
   ASSERT_EQ(result.size(), 4);
   ASSERT_EQ(result.at(0), 0);
   ASSERT_EQ(result.at(1), 0);
@@ -374,7 +374,7 @@ TEST_F(BinPackingTest, PackingFixedVerticesOneLevel) {
   ASSERT_EQ(result.at(3), 2);
 
   initializeWeights({4, 3, 2, 1});
-  result = applyTwoLevelPacking<WorstFit>({7, 7}, {2, 2}, 2, 0, {-1, -1, 0, 0});
+  result = applyTwoLevelPacking<WorstFit>({7, 7}, {1, 1}, 2, 0, {-1, -1, 0, 0});
   ASSERT_EQ(result.size(), 4);
   ASSERT_EQ(result.at(0), 1);
   ASSERT_EQ(result.at(1), 0);

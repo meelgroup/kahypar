@@ -173,7 +173,7 @@ class Louvain {
 
     // only false for testing purposes
     if (RandomizeNodes) {
-      Randomize::instance().shuffleVector(_random_node_order, _random_node_order.size());
+      _context.randomize.shuffleVector(_random_node_order, _random_node_order.size());
     }
 
     // PERFORMANCE TUNING:
@@ -278,13 +278,11 @@ inline std::vector<ClusterID> detectCommunities(const Hypergraph& hypergraph,
   }
 
   std::vector<ClusterID> communities(hypergraph.initialNumNodes(), -1);
+  // vertices removed by deduplication stay -1: they are disabled until partitioning ends
   for (const HypernodeID& hn : hypergraph.nodes()) {
     communities[hn] = louvain.hypernodeClusterID(hn);
+    ASSERT(communities[hn] != -1, V(hn));
   }
-  ASSERT(std::none_of(communities.cbegin(), communities.cend(),
-                      [](ClusterID i) {
-        return i == -1;
-      }));
   return communities;
 }
 }  // namespace internal

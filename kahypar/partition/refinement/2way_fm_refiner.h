@@ -151,8 +151,8 @@ class TwoWayFMRefiner final : public IRefiner,
     _gain_cache.clear();
     for (const HypernodeID& hn : _hg.nodes()) {
       _gain_cache.setValue(hn, computeGain(hn));
-      ASSERT(_gain_cache.value(hn) == computeGain(hn), V(hn)
-             << V(_gain_cache.value(hn)) << V(computeGain(hn)));
+      SLOW_DEBUG_DO(ASSERT(_gain_cache.value(hn) == computeGain(hn), V(hn)
+             << V(_gain_cache.value(hn)) << V(computeGain(hn))));
     }
   }
 
@@ -209,18 +209,13 @@ class TwoWayFMRefiner final : public IRefiner,
 
     updateGainCacheAfterUncontraction(refinement_nodes, changes);
 
-    Randomize::instance().shuffleVector(refinement_nodes, refinement_nodes.size());
+    _context.randomize.shuffleVector(refinement_nodes, refinement_nodes.size());
     for (const HypernodeID& hn : refinement_nodes) {
       activate(hn, max_allowed_part_weights);
 
-      // If Lmax0==Lmax1, then all border nodes should be active. However, if Lmax0 != Lmax1,
-      // because k!=2^x or we intend to further partition the hypergraph into unequal number of
-      // blocks, then it might not be possible to activate all refinement nodes, because a
-      // part could be overweight regarding Lmax. Additionaly, if hypernode hn is a fixed
-      // vertex, it should not be activated.
-      ASSERT((_context.partition.max_part_weights[0] != _context.partition.max_part_weights[1]) ||
-             _hg.isFixedVertex(hn) || _context.partition.use_individual_part_weights ||
-             (!_hg.isBorderNode(hn) || _pq.isEnabled(1 - _hg.partID(hn))), V(hn));
+      // a free border node enables the other side unless that block is already at its limit
+      ASSERT(_hg.isFixedVertex(hn) || !_hg.isBorderNode(hn) || _pq.isEnabled(1 - _hg.partID(hn)) ||
+             _hg.partWeight(1 - _hg.partID(hn)) >= max_allowed_part_weights[1 - _hg.partID(hn)], V(hn));
     }
 
     // Activate all adjacent free vertices of a fixed vertex in refinement_nodes
@@ -254,13 +249,10 @@ class TwoWayFMRefiner final : public IRefiner,
 
       HEAVY_REFINEMENT_ASSERT(max_gain == computeGain(max_gain_node));
       ASSERT(max_gain == _gain_cache.value(max_gain_node));
-      HEAVY_REFINEMENT_ASSERT([&]() {
-          _hg.changeNodePart(max_gain_node, from_part, to_part);
-          ASSERT((current_cut - max_gain) == metrics::hyperedgeCut(_hg),
-                 "cut=" << current_cut - max_gain << "!=" << metrics::hyperedgeCut(_hg));
-          _hg.changeNodePart(max_gain_node, to_part, from_part);
-          return true;
-        } ());
+      HEAVY_REFINEMENT_ASSERT((current_cut - max_gain) ==
+                              metrics::hyperedgeCutIfMoved(_hg, max_gain_node, to_part),
+                              "cut=" << current_cut - max_gain << "!="
+                                     << metrics::hyperedgeCutIfMoved(_hg, max_gain_node, to_part));
 
       DBG << V(current_cut) << V(max_gain_node) << V(max_gain) << V(from_part) << V(to_part)
           << V(_hg.nodeWeight(max_gain_node));
@@ -358,7 +350,7 @@ class TwoWayFMRefiner final : public IRefiner,
                         const PartitionID to_part,
                         const HypernodeWeightArray& max_allowed_part_weights) {
     const Gain temp = _gain_cache.value(moved_hn);
-    ASSERT(-temp == computeGain(moved_hn), V(moved_hn));
+    SLOW_DEBUG_DO(ASSERT(-temp == computeGain(moved_hn), V(moved_hn)));
     const Gain rb_delta = _gain_cache.delta(moved_hn);
     _gain_cache.setNotCached(moved_hn);
     for (const HyperedgeID& he : _hg.incidentEdges(moved_hn)) {

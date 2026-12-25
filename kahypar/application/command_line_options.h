@@ -22,12 +22,15 @@
 
 #include <boost/program_options.hpp>
 
+#ifndef KAHYPAR_LIBRARY_ONLY
 #if defined(_WIN32)
 #include <windows.h>
 #include <process.h>
 #else
 #include <sys/ioctl.h>
+#include <unistd.h>
 #endif
+#endif  // KAHYPAR_LIBRARY_ONLY
 
 #include <cctype>
 #include <limits>
@@ -39,6 +42,7 @@
 namespace po = boost::program_options;
 
 namespace kahypar {
+#ifndef KAHYPAR_LIBRARY_ONLY
 namespace platform {
 int getTerminalWidth() {
   int columns = 0;
@@ -62,6 +66,7 @@ int getProcessID() {
 #endif
 }
 }  // namespace platform
+#endif  // KAHYPAR_LIBRARY_ONLY
 
 po::options_description createGeneralOptionsDescription(Context& context, const int num_columns) {
   po::options_description options("General Options", num_columns);
@@ -619,6 +624,7 @@ po::options_description createGenericOptionsDescription(Context& context,
   return generic_options;
 }
 
+#ifndef KAHYPAR_LIBRARY_ONLY
 void processCommandLineInput(Context& context, int argc, char* argv[]) {
   const int num_columns = platform::getTerminalWidth();
   po::options_description generic_options = createGenericOptionsDescription(context, num_columns);
@@ -728,6 +734,7 @@ void processCommandLineInput(Context& context, int argc, char* argv[]) {
     context.partition.epsilon = 0;
   }
 }
+#endif  // KAHYPAR_LIBRARY_ONLY
 
 template <typename T>
 void parseIniCommon(Context& context, T& data, int num_columns) {

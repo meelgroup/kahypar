@@ -59,7 +59,17 @@ class AdaptiveLSHWithConnectedComponents {
     _new_buckets(),
     _base_hash_policy(0),
     _multiset_buckets(_hypergraph.initialNumNodes()),
-    _visited(_hypergraph.initialNumNodes()) {
+    _visited(_hypergraph.initialNumNodes()),
+    // a cluster becomes one vertex: no heavier than coarsening may make one, or on a
+    // small hypergraph the blocks cannot be balanced
+    _max_cluster_weight(std::min<HypernodeWeight>(
+                          std::min<uint64_t>(context.preprocessing.min_hash_sparsifier.max_cluster_size,
+                                             std::numeric_limits<HypernodeWeight>::max()),
+                          std::max<HypernodeWeight>(1, context.coarsening.max_allowed_node_weight))),
+    _min_cluster_weight(std::min<HypernodeWeight>(
+                          std::min<uint64_t>(context.preprocessing.min_hash_sparsifier.min_cluster_size,
+                                             std::numeric_limits<HypernodeWeight>::max()),
+                          _max_cluster_weight)) {
     _buckets.reserve(_hypergraph.initialNumNodes());
     _new_buckets.reserve(_hypergraph.initialNumNodes());
     _bfs_neighbours.reserve(_context.preprocessing.min_hash_sparsifier.max_hyperedge_size);
@@ -319,11 +329,7 @@ class AdaptiveLSHWithConnectedComponents {
       const HypernodeID neighbour_cluster = clusters[neighbour];
       if (active_clusters_bool_set[neighbour_cluster]) {
         const HypernodeWeight weight = _hypergraph.nodeWeight(neighbour);
-        if (cluster_size[cur_cluster] + weight >
-            _context.preprocessing.min_hash_sparsifier.max_cluster_size) {
-          ASSERT(cluster_size[cur_cluster] <=
-                 _context.preprocessing.min_hash_sparsifier.max_cluster_size,
-                 "Cluster is overflowed");
+        if (static_cast<HypernodeWeight>(cluster_size[cur_cluster]) + weight > _max_cluster_weight) {
           break;
         }
 
@@ -331,8 +337,7 @@ class AdaptiveLSHWithConnectedComponents {
         clusters[neighbour] = cur_cluster;
         cluster_size[cur_cluster] += weight;
 
-        if (cluster_size[cur_cluster] >=
-            _context.preprocessing.min_hash_sparsifier.min_cluster_size) {
+        if (static_cast<HypernodeWeight>(cluster_size[cur_cluster]) >= _min_cluster_weight) {
           inactive_clusters.push_back(cur_cluster);
           active_clusters_bool_set[cur_cluster] = false;
         }
@@ -359,5 +364,7 @@ class AdaptiveLSHWithConnectedComponents {
   BaseHashPolicy _base_hash_policy;
   Buckets _multiset_buckets;
   ds::FastResetFlagArray<> _visited;
+  const HypernodeWeight _max_cluster_weight;
+  const HypernodeWeight _min_cluster_weight;
 };
 }  // namespace kahypar

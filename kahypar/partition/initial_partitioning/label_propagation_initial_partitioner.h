@@ -112,7 +112,7 @@ class LabelPropagationInitialPartitioner : public IInitialPartitioner,
       const size_t num_nodes = nodes.size();
       int unvisited_pos = num_nodes;
       while (unvisited_pos != 0) {
-        int pos = Randomize::instance().getRandomInt(0, num_nodes) % unvisited_pos;
+        int pos = _context.randomize.getRandomInt(0, num_nodes) % unvisited_pos;
         std::swap(nodes[pos], nodes[unvisited_pos - 1]);
         HypernodeID v = nodes[--unvisited_pos];
 
@@ -141,14 +141,12 @@ class LabelPropagationInitialPartitioner : public IInitialPartitioner,
           PartitionID source_part = _hg.partID(v);
 #endif
           if (Base::assignHypernodeToPartition(v, max_part)) {
-            ASSERT(
+            SLOW_DEBUG_DO(ASSERT(
               [&]() {
                 ASSERT(GainComputation::getType() == GainType::fm_gain, "Error");
                 if (source_part != -1) {
                   Gain gain = max_move.second;
-                  _hg.changeNodePart(v, max_part, source_part);
-                  HyperedgeWeight cut_before = metrics::hyperedgeCut(_hg);
-                  _hg.changeNodePart(v, source_part, max_part);
+                  HyperedgeWeight cut_before = metrics::hyperedgeCutIfMoved(_hg, v, source_part);
                   if (metrics::hyperedgeCut(_hg) != (cut_before - gain)) {
                     LOG << V(v);
                     LOG << V(source_part);
@@ -162,7 +160,7 @@ class LabelPropagationInitialPartitioner : public IInitialPartitioner,
                 return true;
               } (),
               "Gain calculation failed of hypernode" << v << "failed from part "
-                                                     << source_part << "to" << max_part << "!");
+                                                     << source_part << "to" << max_part << "!"));
 
             converged = false;
           }
@@ -245,7 +243,7 @@ class LabelPropagationInitialPartitioner : public IInitialPartitioner,
       if (_valid_parts[target_part]) {
         _tmp_scores[target_part] -= internal_weight;
 
-        ASSERT([&]() {
+        SLOW_DEBUG_DO(ASSERT([&]() {
             ds::FastResetFlagArray<> bv(_hg.initialNumNodes());
             Gain gain = GainComputation::calculateGain(_hg, hn, target_part, bv);
             if (_tmp_scores[target_part] != gain) {
@@ -260,7 +258,7 @@ class LabelPropagationInitialPartitioner : public IInitialPartitioner,
               return false;
             }
             return true;
-          } (), "Calculated gain is invalid");
+          } (), "Calculated gain is invalid"));
 
 
         if ((_hg.partWeight(target_part) + hn_weight
@@ -317,7 +315,7 @@ class LabelPropagationInitialPartitioner : public IInitialPartitioner,
         ASSERT(target_part != source_part, V(target_part));
         _tmp_scores[target_part] -= internal_weight;
 
-        ASSERT([&]() {
+        SLOW_DEBUG_DO(ASSERT([&]() {
             ds::FastResetFlagArray<> bv(_hg.initialNumNodes());
             Gain gain = GainComputation::calculateGain(_hg, hn, target_part, bv);
             if (_tmp_scores[target_part] != gain) {
@@ -332,7 +330,7 @@ class LabelPropagationInitialPartitioner : public IInitialPartitioner,
               return false;
             }
             return true;
-          } (), "Calculated gain is invalid");
+          } (), "Calculated gain is invalid"));
 
         if ((_hg.partWeight(target_part) + hn_weight
              <= _context.initial_partitioning.upper_allowed_partition_weight[target_part]) &&

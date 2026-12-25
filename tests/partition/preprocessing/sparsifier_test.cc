@@ -37,6 +37,7 @@ TEST(TheLSHSparsifier, HandlesWeightedNodesAndEdges) {
   context.preprocessing.min_hash_sparsifier.min_median_he_size = 28;
   context.preprocessing.min_hash_sparsifier.max_hyperedge_size = 1200;
   context.preprocessing.min_hash_sparsifier.max_cluster_size = 50;
+  context.coarsening.max_allowed_node_weight = 50;
   context.preprocessing.min_hash_sparsifier.min_cluster_size = 2;
   context.preprocessing.min_hash_sparsifier.num_hash_functions = 5;
   context.preprocessing.min_hash_sparsifier.combined_num_hash_functions = 100;

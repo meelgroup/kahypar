@@ -38,10 +38,7 @@
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Weffc++"
 
-#include <WHFC/algorithm/dinic.h>
-#include <WHFC/algorithm/hyperflowcutter.h>
-#include <WHFC/io/hmetis_io.h>
-#include <WHFC/io/whfc_io.h>
+#include "kahypar/partition/refinement/flow/whfc.h"
 
 #pragma GCC diagnostic pop
 
@@ -148,6 +145,9 @@ class TwoWayHyperFlowCutterRefiner final : public IRefiner,
       }
 
       hfc.timer.start("Extract Flow Snapshot");
+      // the extractor writes distances by flow node id before hfc.reset() sizes them,
+      // and the previous reset may have shrunk them below this problem's size
+      hfc.cs.borderNodes.distance.resize(_hg.initialNumNodes() + 2);
       auto STF = extractor.run(_hg, _context, cut_hes, b0, b1, hfc.cs.borderNodes.distance);
       hfc.timer.stop("Extract Flow Snapshot");
 

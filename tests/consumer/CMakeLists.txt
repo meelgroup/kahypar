@@ -1,0 +1,11 @@
+# A project that uses the library: by default as a subdirectory, as FetchContent does,
+# with -DUSE_INSTALLED=ON through find_package()
+cmake_minimum_required(VERSION 3.15)
+project(consumer CXX)
+if(USE_INSTALLED)
+  find_package(kahypar 1.4 REQUIRED CONFIG)
+else()
+  add_subdirectory(../.. kahypar)
+endif()
+add_executable(consumer ../../tools/capi_fuzzer.cc)
+target_link_libraries(consumer PRIVATE kahypar)

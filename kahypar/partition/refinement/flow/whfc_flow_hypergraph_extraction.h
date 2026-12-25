@@ -30,10 +30,7 @@
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Weffc++"
 
-#include <WHFC/datastructure/flow_hypergraph_builder.h>
-#include <WHFC/datastructure/node_border.h>
-#include "WHFC/datastructure/flow_hypergraph.h"
-#include "WHFC/datastructure/queue.h"
+#include "kahypar/partition/refinement/flow/whfc.h"
 
 #pragma GCC diagnostic pop
 
@@ -74,7 +71,7 @@ class FlowHypergraphExtractor {
 
     auto[maxW0, maxW1] = flowHyperGraphPartSizes(context, hg);
     HypernodeWeight w0 = 0, w1 = 0;
-    std::shuffle(cut_hes.begin(), cut_hes.end(), Randomize::instance().getGenerator());
+    std::shuffle(cut_hes.begin(), cut_hes.end(), context.randomize.getGenerator());
 
     // collect b0
     result.source = whfc::Node::fromOtherValueType(queue.queueEnd());

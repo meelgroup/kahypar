@@ -56,6 +56,9 @@ typedef int kahypar_hypernode_weight_t;
 typedef int kahypar_hyperedge_weight_t;
 typedef int kahypar_partition_id_t;
 
+// git SHA1 the library was built from
+KAHYPAR_API const char* kahypar_get_version_sha1();
+
 KAHYPAR_API kahypar_context_t* kahypar_context_new();
 KAHYPAR_API void kahypar_context_free(kahypar_context_t* kahypar_context);
 KAHYPAR_API void kahypar_configure_context_from_file(kahypar_context_t* kahypar_context,

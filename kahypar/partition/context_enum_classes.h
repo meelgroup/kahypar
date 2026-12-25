@@ -427,7 +427,7 @@ static EvoMutateStrategy mutateStrategyFromString(const std::string& strat) {
     return EvoMutateStrategy::vcycle;
   }
   LOG << "No valid mutate strategy. ";
-  exit(0);
+  exit(-1);
 }
 static EvoCombineStrategy combineStrategyFromString(const std::string& strat) {
   if (strat == "basic") {
@@ -436,7 +436,7 @@ static EvoCombineStrategy combineStrategyFromString(const std::string& strat) {
     return EvoCombineStrategy::edge_frequency;
   }
   LOG << "No valid combine strategy. ";
-  exit(0);
+  exit(-1);
 }
 static EvoReplaceStrategy replaceStrategyFromString(const std::string& strat) {
   if (strat == "worst") {
@@ -447,7 +447,7 @@ static EvoReplaceStrategy replaceStrategyFromString(const std::string& strat) {
     return EvoReplaceStrategy::strong_diverse;
   }
   LOG << "No valid replace strategy. ";
-  exit(0);
+  exit(-1);
 }
 
 static AcceptancePolicy acceptanceCriterionFromString(const std::string& crit) {
@@ -457,7 +457,7 @@ static AcceptancePolicy acceptanceCriterionFromString(const std::string& crit) {
     return AcceptancePolicy::best_prefer_unmatched;
   }
   LOG << "No valid acceptance criterion for rating.";
-  exit(0);
+  exit(-1);
 }
 
 static RatingPartitionPolicy ratingPartitionPolicyFromString(const std::string& partition) {
@@ -467,7 +467,7 @@ static RatingPartitionPolicy ratingPartitionPolicyFromString(const std::string& 
     return RatingPartitionPolicy::evolutionary;
   }
   LOG << "No valid partition policy for rating.";
-  exit(0);
+  exit(-1);
   return RatingPartitionPolicy::normal;
 }
 
@@ -480,7 +480,7 @@ static FixVertexContractionAcceptancePolicy fixedVertexAcceptanceCriterionFromSt
     return FixVertexContractionAcceptancePolicy::equivalent_vertices;
   }
   LOG << "No valid fixed vertex acceptance criterion for rating.";
-  exit(0);
+  exit(-1);
 }
 
 static HeavyNodePenaltyPolicy heavyNodePenaltyFromString(const std::string& penalty) {
@@ -493,7 +493,7 @@ static HeavyNodePenaltyPolicy heavyNodePenaltyFromString(const std::string& pena
     // omit default case to trigger compiler warning for missing cases
   }
   LOG << "No valid edge penalty policy for rating.";
-  exit(0);
+  exit(-1);
   return HeavyNodePenaltyPolicy::multiplicative_penalty;
 }
 
@@ -504,7 +504,7 @@ static RatingFunction ratingFunctionFromString(const std::string& function) {
     return RatingFunction::edge_frequency;
   }
   LOG << "No valid rating function for rating.";
-  exit(0);
+  exit(-1);
   return RatingFunction::heavy_edge;
 }
 
@@ -515,7 +515,7 @@ static RefinementStoppingRule stoppingRuleFromString(const std::string& rule) {
     return RefinementStoppingRule::adaptive_opt;
   }
   LOG << "No valid stopping rule for FM.";
-  exit(0);
+  exit(-1);
   return RefinementStoppingRule::simple;
 }
 
@@ -530,7 +530,7 @@ static CoarseningAlgorithm coarseningAlgorithmFromString(const std::string& type
     return CoarseningAlgorithm::do_nothing;
   }
   LOG << "Illegal option:" << type;
-  exit(0);
+  exit(-1);
   return CoarseningAlgorithm::heavy_lazy;
 }
 
@@ -555,7 +555,7 @@ static RefinementAlgorithm refinementAlgorithmFromString(const std::string& type
     return RefinementAlgorithm::do_nothing;
   }
   LOG << "Illegal option:" << type;
-  exit(0);
+  exit(-1);
   return RefinementAlgorithm::kway_fm;
 }
 
@@ -588,7 +588,7 @@ static InitialPartitionerAlgorithm initialPartitioningAlgorithmFromString(const 
     return InitialPartitionerAlgorithm::pool;
   }
   LOG << "Illegal option:" << mode;
-  exit(0);
+  exit(-1);
   return InitialPartitionerAlgorithm::greedy_global;
 }
 
@@ -599,7 +599,7 @@ static InitialPartitioningTechnique initialPartitioningTechniqueFromString(const
     return InitialPartitioningTechnique::multilevel;
   }
   LOG << "Illegal option:" << technique;
-  exit(0);
+  exit(-1);
   return InitialPartitioningTechnique::multilevel;
 }
 
@@ -614,7 +614,7 @@ static LouvainEdgeWeight edgeWeightFromString(const std::string& type) {
     return LouvainEdgeWeight::degree;
   }
   LOG << "Illegal option:" << type;
-  exit(0);
+  exit(-1);
   return LouvainEdgeWeight::uniform;
 }
 
@@ -625,7 +625,7 @@ static Mode modeFromString(const std::string& mode) {
     return Mode::direct_kway;
   }
   LOG << "Illegal option:" << mode;
-  exit(0);
+  exit(-1);
   return Mode::direct_kway;
 }
 static FlowExecutionMode flowExecutionPolicyFromString(const std::string& mode) {
@@ -637,7 +637,7 @@ static FlowExecutionMode flowExecutionPolicyFromString(const std::string& mode) 
     return FlowExecutionMode::exponential;
   }
   LOG << "No valid flow execution mode.";
-  exit(0);
+  exit(-1);
   return FlowExecutionMode::exponential;
 }
 
@@ -648,7 +648,7 @@ static BinPackingAlgorithm binPackingAlgorithmFromString(const std::string& type
     return BinPackingAlgorithm::first_fit;
   }
   LOG << "Illegal option:" << type;
-  exit(0);
+  exit(-1);
   return BinPackingAlgorithm::worst_fit;
 }
 }  // namespace kahypar
