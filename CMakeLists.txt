@@ -1,13 +1,27 @@
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.15)
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules)
 
-project(KaHyPar CXX C)
+project(KaHyPar VERSION 1.4.0 LANGUAGES CXX C)
 set(PROJECT_VENDOR "Sebastian Schlag")
 set(PROJECT_CONTACT "kahypar@sebastianschlag.de")
 set(PROJECT_URL "http://www.kahypar.org")
 set(PROJECT_DESCRIPTION "KaHyPar: Karlsruhe Hypergraph Partitioning")
 
 set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+  option(KAHYPAR_LIBRARY_ONLY "Build only the library: needs neither Boost nor other dependencies" OFF)
+else()
+  option(KAHYPAR_LIBRARY_ONLY "Build only the library: needs neither Boost nor other dependencies" ON)
+endif()
+if(KAHYPAR_LIBRARY_ONLY)
+  if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR AND NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+  endif()
+  add_subdirectory(lib/standalone)
+  return()
+endif()
 
 include(CTest)
 
@@ -252,10 +266,6 @@ if(NOT MSVC)
   check_cxx_compiler_flag(-mcrc32 KAHYPAR_HAS_CRC32)
   if(KAHYPAR_HAS_CRC32)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -mcrc32")
-  endif()
-
-  if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}  -std=c++1y")
   endif()
 
   # Debug runs optimized so it stays close to Release speed; expensive checks are KAHYPAR_SLOW_DEBUG

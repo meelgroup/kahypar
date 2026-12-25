@@ -25,6 +25,7 @@ debug152/*
 profile/*
 external_tools/*
 !external_tools/primes
+!external_tools/mini_deps
 .idea*
 .cache
 compile_commands.json

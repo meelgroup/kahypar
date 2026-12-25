@@ -172,7 +172,7 @@ Building KaHyPar
 
    ```git clone --recursive git@github.com:kahypar/kahypar.git```
 2. Create a build directory: `mkdir build && cd build`
-3. Run cmake: `cmake .. -DCMAKE_BUILD_TYPE=RELEASE`
+3. Run cmake: `cmake .. -DCMAKE_BUILD_TYPE=RELEASE`. With `-DKAHYPAR_LIBRARY_ONLY=ON`, only the library (C interface) is built, and Boost is not needed. This is the default when KaHyPar is a subdirectory of another CMake project, e.g. through `FetchContent`: link to the `kahypar` target.
 4. Run make: `make`
 
 Testing and Profiling

@@ -15,6 +15,7 @@ int main(int argc, char** argv) {
   const int num = atoi(argv[2]);
   std::mt19937 rng(seed);
   auto rnd = [&](int lo, int hi) { return std::uniform_int_distribution<int>(lo, hi)(rng); };
+  unsigned long long hash = 14695981039346656037ull;  // of all partitions: builds can be compared
   for (int t = 0; t < num; t++) {
     const char* conf = argv[3 + rnd(0, argc-4)];
     const int shape = rnd(0, 5);
@@ -48,6 +49,7 @@ int main(int argc, char** argv) {
       printf("BAD partition: test %d seed %u vertex %u part %d\n", t, seed, v, part[v]);
       return 1;
     }
+    for (const int p : part) hash = (hash ^ (p + 1)) * 1099511628211ull;
     kahypar_hyperedge_weight_t cut = 0;
     for (uint32_t e = 0; e < nn; e++) {
       bool in[2] = {false, false};
@@ -60,6 +62,6 @@ int main(int argc, char** argv) {
     }
     kahypar_context_free(ctx);
   }
-  printf("ok seed %u\n", seed);
+  printf("ok seed %u partitions %016llx\n", seed, hash);
   return 0;
 }
